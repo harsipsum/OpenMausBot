@@ -449,12 +449,12 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       {/* A framed window: the sidebar sits on the frame with the top bar and the rail, one field in one colour, and the
           chat or page sits in a rounded card beside it. The sidebar and the frame share a colour, so a card around the
           sidebar too would round corners nobody can see. The card runs to the window's right and bottom edges. */}
-      {!calendarFocus && <Sidebar
+      {!calendarFocus && <div className="contents" inert={state.provisional || undefined}><Sidebar
         collapseToIcons={collapseSidebar}
         besidePanel={sidebarBesidePanel}
         open={drawerOpen}
         onClose={closeDrawer}
-      />}
+      /></div>}
       <div data-window-card={framed ? "" : undefined}
         data-look={framed ? "window" : undefined} className={framed ? "relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-t-[12px] rounded-bl-[12px] bg-app" : "contents"}>
       {framed && strips}
@@ -495,7 +495,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       ) : group ? (
         <GroupView key={group.id} group={group} />
       ) : bot ? (
-        <HandoffExchangeHost bot={shownChat ?? bot}><ChatView bot={shownChat ?? bot} /></HandoffExchangeHost>
+        <HandoffExchangeHost bot={shownChat ?? bot}><div className="contents" inert={state.provisional || undefined}><ChatView bot={shownChat ?? bot} /></div></HandoffExchangeHost>
       ) : noEngines ? (
         <NoEngines />
       ) : (
