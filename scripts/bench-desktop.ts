@@ -41,10 +41,10 @@ const { values } = parseArgs({
     threads: { type: "string", default: "300" },
     messages: { type: "string", default: "2000" },
     advanced: { type: "boolean", default: false },
+    reply: { type: "string", default: "long" },
     out: { type: "string" },
     keep: { type: "boolean", default: false },
     screenshots: { type: "string" },
-    reply: { type: "string", default: "long" },
   },
 });
 const only = new Set((values.only ?? PHASES.join(",")).split(",").map((phase) => phase.trim()).filter(Boolean));
