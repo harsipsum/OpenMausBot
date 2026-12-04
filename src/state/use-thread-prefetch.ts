@@ -13,10 +13,13 @@ export const threadPrefetchOn = (config: AppState["config"]): boolean =>
 
 let pageState: AppState | null = null;
 
-/** Only this server's own bots' conversations: a bot shown from another place, or moved away, is never read ahead, so a
- * hover never reaches past this server. */
+/** The bot link's wire address for another computer's bot listed here: `link-<place key>-<its id>`. */
+const fromAnotherComputer = (botId: string): boolean => botId.startsWith("link-");
+
+/** Only this server's own bots' conversations: a bot shown from another place or another computer, or moved away, is
+ * never read ahead, so a hover never reaches past this server or opens a link. */
 export function mayReadAhead(state: AppState | null, ownerId: string, threadId: string, metered = meteredConnection()): boolean {
-  if (!state || state.hydrated !== true || state.provisional || !threadPrefetchOn(state.config) || metered || isPlaceId(ownerId)) return false;
+  if (!state || state.hydrated !== true || state.provisional || !threadPrefetchOn(state.config) || metered || isPlaceId(ownerId) || fromAnotherComputer(ownerId)) return false;
   if (typeof document !== "undefined" && document.visibilityState === "hidden") return false;
   const bot = state.bots.find((candidate) => candidate.id === ownerId);
   return Boolean(bot && !bot.movedTo && bot.threadId !== threadId && bot.tasks?.some((task) => task.threadId === threadId));

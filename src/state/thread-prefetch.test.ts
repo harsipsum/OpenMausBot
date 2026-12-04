@@ -102,12 +102,13 @@ const live = (bots: Bot[], on = true): AppState => ({ ...initialState, bots, hyd
 
 describe("what may be read ahead", () => {
   it("only another conversation of this server's own bot, with the switch on, on an unmetered link", () => {
-    const state = live([bot("a"), bot("cloud:b"), bot("moved", { movedTo: { origin: "x" } as never })]);
+    const state = live([bot("a"), bot("cloud:b"), bot("link-0a1b2c3d-c"), bot("moved", { movedTo: { origin: "x" } as never })]);
     expect(mayReadAhead(state, "a", "a-other", false)).toBe(true);
     expect(mayReadAhead(state, "a", "a-open", false)).toBe(false);
     expect(mayReadAhead(state, "a", "elsewhere", false)).toBe(false);
     expect(mayReadAhead(state, "a", "a-other", true)).toBe(false);
     expect(mayReadAhead(state, "cloud:b", "cloud:b-other", false)).toBe(false);
+    expect(mayReadAhead(state, "link-0a1b2c3d-c", "link-0a1b2c3d-c-other", false)).toBe(false);
     expect(mayReadAhead(state, "moved", "moved-other", false)).toBe(false);
     expect(mayReadAhead(live([bot("a")], false), "a", "a-other", false)).toBe(false);
     expect(mayReadAhead({ ...state, provisional: true }, "a", "a-other", false)).toBe(false);
