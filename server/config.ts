@@ -198,8 +198,8 @@ const featureConfigSchema = z.object({
   /** Each page keeps the last bot list and open conversation's last lines to draw at start, before the server answers.
    * Off unless true, set by hand: there is no Settings toggle. */
   startupSnapshot: z.boolean().optional(),
-  /** A sidebar conversation's newest messages are read when the pointer or focus rests on it, before the click. Off
-   * unless true, set by hand: there is no Settings toggle. */
+  /** A sidebar conversation's newest messages are read when the pointer or focus rests on it, before the click, and the
+   * code highlighter loads while the page is idle after start. Off unless true, set by hand: there is no Settings toggle. */
   threadPrefetch: z.boolean().optional(),
   claudeUserMcp: z.boolean().optional(), // Claude bots also load this machine's Claude Code MCP servers. Off unless true: tools cost tokens.
   claudeUserSkills: z.boolean().optional(), // Claude bots also load the skills in ~/.claude/skills, in place. Off unless true.
