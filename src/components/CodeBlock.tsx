@@ -1,6 +1,6 @@
 // Security: Shiki's output is generator-escaped; nothing else reaches the DOM as HTML.
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { HighlighterCore } from "shiki/core";
+import { highlightOffThread } from "@/lib/code-highlight-client";
 import { Download, MoreHorizontal, WrapText } from "lucide-react";
 import { CopyFeedbackIcon } from "./CopyFeedbackIcon";
 
@@ -11,6 +11,7 @@ import { useAdvancedMode } from "@/lib/interface-mode";
 import { useNearScreen } from "@/lib/on-screen";
 import { countLines, downloadSnippetFile, formatLineCount, getLanguageDisplayName, getSnippetFileName } from "../lib/code-block";
 import { SidebarPopoverMenu, type SidebarMenuItem } from "./SidebarPopoverMenu";
+import { StreamedLines, useStreamedColour } from "./StreamedCode";
 
 const highlightCache = new Map<string, string>();
 export const HIGHLIGHT_CACHE_MAX = 200;
@@ -37,131 +38,8 @@ export const codeHash = (s: string) => {
   return (h >>> 0).toString(36);
 };
 
-// Shiki's package entry registers every grammar and theme (hundreds of chunks), so each one is imported on its own.
-const LIGHT_THEME = "github-light-default";
-const DARK_THEME = "github-dark-default";
-const grammarLoaders = {
-  javascript: () => import("shiki/langs/javascript.mjs"),
-  jsx: () => import("shiki/langs/jsx.mjs"),
-  typescript: () => import("shiki/langs/typescript.mjs"),
-  tsx: () => import("shiki/langs/tsx.mjs"),
-  json: () => import("shiki/langs/json.mjs"),
-  jsonc: () => import("shiki/langs/jsonc.mjs"),
-  json5: () => import("shiki/langs/json5.mjs"),
-  bash: () => import("shiki/langs/bash.mjs"),
-  powershell: () => import("shiki/langs/powershell.mjs"),
-  fish: () => import("shiki/langs/fish.mjs"),
-  python: () => import("shiki/langs/python.mjs"),
-  html: () => import("shiki/langs/html.mjs"),
-  css: () => import("shiki/langs/css.mjs"),
-  scss: () => import("shiki/langs/scss.mjs"),
-  sass: () => import("shiki/langs/sass.mjs"),
-  less: () => import("shiki/langs/less.mjs"),
-  markdown: () => import("shiki/langs/markdown.mjs"),
-  mdx: () => import("shiki/langs/mdx.mjs"),
-  yaml: () => import("shiki/langs/yaml.mjs"),
-  toml: () => import("shiki/langs/toml.mjs"),
-  xml: () => import("shiki/langs/xml.mjs"),
-  c: () => import("shiki/langs/c.mjs"),
-  cpp: () => import("shiki/langs/cpp.mjs"),
-  csharp: () => import("shiki/langs/csharp.mjs"),
-  rust: () => import("shiki/langs/rust.mjs"),
-  go: () => import("shiki/langs/go.mjs"),
-  ruby: () => import("shiki/langs/ruby.mjs"),
-  php: () => import("shiki/langs/php.mjs"),
-  java: () => import("shiki/langs/java.mjs"),
-  kotlin: () => import("shiki/langs/kotlin.mjs"),
-  swift: () => import("shiki/langs/swift.mjs"),
-  dart: () => import("shiki/langs/dart.mjs"),
-  r: () => import("shiki/langs/r.mjs"),
-  lua: () => import("shiki/langs/lua.mjs"),
-  sql: () => import("shiki/langs/sql.mjs"),
-  graphql: () => import("shiki/langs/graphql.mjs"),
-  proto: () => import("shiki/langs/proto.mjs"),
-  dockerfile: () => import("shiki/langs/dockerfile.mjs"),
-  makefile: () => import("shiki/langs/makefile.mjs"),
-  diff: () => import("shiki/langs/diff.mjs"),
-  wasm: () => import("shiki/langs/wasm.mjs"),
-};
-type GrammarFile = keyof typeof grammarLoaders;
-const grammarAlias: Record<string, GrammarFile> = {
-  js: "javascript", node: "javascript",
-  ts: "typescript",
-  sh: "bash", zsh: "bash", shell: "bash",
-  ps1: "powershell",
-  py: "python",
-  htm: "html",
-  yml: "yaml",
-  md: "markdown",
-  svg: "xml",
-  "c++": "cpp", cc: "cpp", cxx: "cpp",
-  cs: "csharp", "c#": "csharp",
-  rs: "rust",
-  golang: "go",
-  rb: "ruby",
-  kt: "kotlin",
-  gql: "graphql",
-  protobuf: "proto",
-  docker: "dockerfile",
-  make: "makefile",
-};
-const PLAIN_LANGS = new Set(["", "text", "txt", "plaintext", "plain"]);
-let highlighterPromise: Promise<HighlighterCore> | undefined;
-const grammarLoading = new Map<string, Promise<void>>();
-
-function grammarFile(lang: string): GrammarFile | undefined {
-  const alias = grammarAlias[lang];
-  if (alias) return alias;
-  return Object.prototype.hasOwnProperty.call(grammarLoaders, lang) ? lang as GrammarFile : undefined;
-}
-
-function getHighlighter(): Promise<HighlighterCore> {
-  if (highlighterPromise) return highlighterPromise;
-  const created = (async () => {
-    const { createHighlighterCore } = await import("shiki/core");
-    const { createJavaScriptRegexEngine } = await import("shiki/engine/javascript");
-    return createHighlighterCore({
-      themes: [
-        import("shiki/themes/github-light-default.mjs").then((mod) => mod.default),
-        import("shiki/themes/github-dark-default.mjs").then((mod) => mod.default),
-      ],
-      langs: [],
-      engine: createJavaScriptRegexEngine(),
-    });
-  })().catch((error: unknown) => {
-    highlighterPromise = undefined;
-    throw error;
-  });
-  highlighterPromise = created;
-  return created;
-}
-
-function loadGrammar(highlighter: HighlighterCore, file: GrammarFile): Promise<void> {
-  const pending = grammarLoading.get(file);
-  if (pending) return pending;
-  const next = grammarLoaders[file]().then((mod) => highlighter.loadLanguage(mod.default)).catch((error: unknown) => {
-    grammarLoading.delete(file);
-    throw error;
-  });
-  grammarLoading.set(file, next);
-  return next;
-}
-
-async function highlightFence(code: string, lang: string): Promise<string> {
-  const highlighter = await getHighlighter();
-  const requested = lang.trim().toLowerCase();
-  const plain = PLAIN_LANGS.has(requested);
-  const file = plain ? undefined : grammarFile(requested);
-  if (!plain && !file) throw new Error(`No bundled grammar for ${requested}`);
-  if (file) await loadGrammar(highlighter, file);
-  return highlighter.codeToHtml(code, {
-    lang: file ?? "text",
-    themes: { light: LIGHT_THEME, dark: DARK_THEME },
-    defaultColor: "light-dark()",
-  });
-}
 const highlightKey = (lang: string, code: string) => `${lang}:${codeHash(code)}`;
-// Shiki tokenizes on the renderer's main thread: 100 KB of TypeScript took 1.1 s, 1 MB took 12 s.
+// Shiki took 1.1 s for 100 KB of TypeScript and 12 s for 1 MB, on the main thread where no worker can start.
 export const HIGHLIGHT_MAX_CHARS = 100_000;
 
 /** Colourings waiting for the page to be idle, one per idle period, in the order their blocks mounted. */
@@ -181,7 +59,7 @@ function nextIdleColouring() {
       return;
     }
     if (highlightCache.has(job.key)) return nextIdleColouring();
-    highlightFence(job.code, job.lang).then((out) => rememberHighlight(job.key, out)).catch(() => {}).finally(nextIdleColouring);
+    highlightOffThread(job.code, job.lang).then((out) => rememberHighlight(job.key, out)).catch(() => {}).finally(nextIdleColouring);
   };
   if (typeof requestIdleCallback === "function") requestIdleCallback(run);
   else setTimeout(run, 50);
@@ -252,6 +130,7 @@ export function CodeBlock({ code, lang, initialWrap = false, open = false }: Cod
   const shown = !highlightable || !near ? null : cached ?? html;
   // React compares dangerouslySetInnerHTML by identity: a fresh object each render rebuilds the highlighted DOM.
   const markup = useMemo(() => (shown ? { __html: shown } : null), [shown]);
+  const streamed = useStreamedColour(open, code, lang || "text", HIGHLIGHT_MAX_CHARS);
   const { state: copied, copy } = useCopyFeedback(code);
   const [wrapLines, setWrapLines] = useState(initialWrap);
   useEffect(() => {
@@ -265,7 +144,7 @@ export function CodeBlock({ code, lang, initialWrap = false, open = false }: Cod
     const ready = highlightCache.get(key);
     if (ready) return setHtml(ready);
     let alive = true;
-    highlightFence(code, lang || "text")
+    highlightOffThread(code, lang || "text")
       .then((out) => {
         if (!alive) return;
         rememberHighlight(key, out);
@@ -286,13 +165,13 @@ export function CodeBlock({ code, lang, initialWrap = false, open = false }: Cod
 
   const displayLanguage = getLanguageDisplayName(lang);
   const lineCount = countLines(code);
-  const body = (pad: string, plainInk: string) => markup ? (
+  const body = (pad: string, plainInk: string) => markup || streamed ? (
     <div
       className={cn(`text-[13px] [&_pre]:!bg-transparent [&_pre]:m-0 ${pad}`, wrapLines
         ? "whitespace-pre-wrap break-words overflow-x-hidden [&_pre]:!whitespace-pre-wrap [&_pre]:!break-words [&_code]:!whitespace-pre-wrap [&_code]:!break-words"
         : "overflow-x-auto")}
-      dangerouslySetInnerHTML={markup}
-    />
+      dangerouslySetInnerHTML={markup ?? undefined}
+    >{markup ? undefined : <StreamedLines colour={streamed!} />}</div>
   ) : (
     <pre className={cn(`text-[13px] ${pad.replaceAll("[&_pre]:", "")}`, plainInk, wrapLines ? "whitespace-pre-wrap break-words overflow-x-hidden" : "overflow-x-auto")}>
       {code}

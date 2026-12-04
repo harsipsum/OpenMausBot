@@ -66,6 +66,8 @@ export default defineConfig({
       },
     },
   },
+  // The highlighting worker imports each grammar when first needed, which a classic (iife) worker bundle cannot split.
+  worker: { format: "es" },
   define: {
     __APP_VERSION__: JSON.stringify(version),
   },
