@@ -3,7 +3,7 @@
 // fake engine, and a headless Chrome with its own profile. Prints one JSON object, so a change can show before/after.
 //   node --experimental-strip-types scripts/bench-desktop.ts [--only bundle,server,start,screens,idle,stream,big,routines]
 //     [--chrome PATH] [--idle-seconds 30] [--bots 150] [--threads 300] [--messages 2000] [--advanced] [--out FILE] [--keep]
-//     [--screenshots DIR]
+//     [--screenshots DIR] [--reply long|code]
 // bundle: the production build's first-load JavaScript and which libraries it pulls in eagerly.
 // server: fixture server spawn to /api/health, from source and as the packaged bundle with its compile cache; timer
 //   callbacks and CPU with no page open; child processes each engine-list read (a window focus) starts.
@@ -44,6 +44,7 @@ const { values } = parseArgs({
     out: { type: "string" },
     keep: { type: "boolean", default: false },
     screenshots: { type: "string" },
+    reply: { type: "string", default: "long" },
   },
 });
 const only = new Set((values.only ?? PHASES.join(",")).split(",").map((phase) => phase.trim()).filter(Boolean));
@@ -67,10 +68,20 @@ const LONG_REPLY = Array.from({ length: 14 }, (_, i) => [
   i % 3 === 0 ? `\`\`\`ts\n${Array.from({ length: 10 }, (_, line) => `const value${line} = compute(${line}, "part-${i}");`).join("\n")}\n\`\`\`` : "",
   i % 4 === 1 ? "| Name | Count | Share |\n|---|---:|---:|\n| Alpha | 12 | 40% |\n| Beta | 9 | 30% |\n| Gamma | 9 | 30% |" : "",
 ].filter(Boolean).join("\n\n")).join("\n\n");
+// --reply code: three large TypeScript fences (about 8 KB each) between short paragraphs, streamed faster.
+const codeFence = (part: number) => `\`\`\`ts\n${Array.from({ length: 40 }, (_, at) => [
+  `/** Step ${at} of part ${part}: reads the queue and settles one entry. */`,
+  `export async function settle${part}_${at}(queue: Array<{ id: string; at: number }>, limit = ${at + 8}): Promise<number> {`,
+  `  const due = queue.filter((entry) => entry.at <= Date.now() - limit * 1_000 && /^[a-z]+-${at}$/.test(entry.id));`,
+  `  return due.length > 0 ? due.reduce((sum, entry) => sum + entry.at, 0) / due.length : \`none-\${limit}\`.length;`,
+  "}",
+].join("\n")).join("\n")}\n\`\`\``;
+const CODE_REPLY = [1, 2, 3].map((part) => `## Part ${part}\n\nHere is the code for part ${part}.\n\n${codeFence(part)}`).join("\n\n");
 const TOOL_CALLS = ["Bash", "Read", "Grep", "WebFetch", "Edit", "Bash"].map((name, i) => ({ name, input: { command: `step ${i}` }, ok: true }));
+const STREAM_REPLY = values.reply === "code" ? CODE_REPLY : LONG_REPLY;
 const STREAM_ENV = {
-  FAKE_CLAUDE_REPLIES: JSON.stringify([LONG_REPLY, LONG_REPLY, LONG_REPLY]),
-  FAKE_CLAUDE_STREAM_CADENCE: "6:10",
+  FAKE_CLAUDE_REPLIES: JSON.stringify([STREAM_REPLY, STREAM_REPLY, STREAM_REPLY]),
+  FAKE_CLAUDE_STREAM_CADENCE: values.reply === "code" ? "48:10" : "6:10",
   FAKE_CLAUDE_TOOL_CALLS: JSON.stringify(TOOL_CALLS),
 };
 
