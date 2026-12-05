@@ -23,8 +23,7 @@ import { patchGroupTask } from "./thread-edits"; import { unreadBeyondFrame, who
 import type { EngineInstall } from "./engine-install"; import { holdRestoredUnread, launchNavigation } from "./read-visible";
 import { leafAfterOptimisticRollback, optimisticMessageId, optimisticUserMessage, sendArrived, sendReconciled } from "./optimistic-send";
 import { patchedGroups, roomAnswers, snapshotPatch } from "./room-frames";
-import { savedStateAction, type SavedOwner, type SavedSnapshot } from "./saved-state";
-import { useStartupSnapshot } from "./use-startup-snapshot";
+import { savedStateAction, type SavedOwner, type SavedSnapshot } from "./saved-state"; import { provisionalState } from "./startup-snapshot"; import { useStartupSnapshot } from "./use-startup-snapshot";
 import { hydratedSelectedId, keepBotNavigation, keepGroupNavigation, navigatedSince, switchBotBranch, visibleMessages } from "./snapshot-navigation";
 export { visibleMessages } from "./snapshot-navigation";
 export { awayFromMainThread, botOpensTo, markedThread, openBot, openBotRow, openBotThread, openRoomThread, openThread, visibleNotificationThread, type ThreadTarget } from "./thread-navigation";
@@ -560,9 +559,7 @@ export interface AppState {
   focusMessage: { threadId: string; messageId: string; matchText?: string; nonce: number; consumed: boolean } | null;
   unreadDivider: UnreadDivider | null;
   connected: boolean;
-  hydrated?: true;
-  /** Drawn from the startup snapshot, read-only, until the live snapshot replaces it. */
-  provisional?: true;
+  hydrated?: true; provisional?: true; // drawn from the startup snapshot, read-only, until the live snapshot replaces it
   error: string | null;
   notice: { kind: "thread-gone" | "bot-gone" | "steer-images" | "note"; botName: string | null; text?: string; threadId?: string } | null;
   revealThread: { threadId: string; nonce: number } | null;
@@ -595,8 +592,7 @@ export type Action =
       taskIdsAtStart?: ReadonlySet<string>;
       resumeId?: string;
     }
-  | { type: "startupSnapshot"; snapshot: import("./startup-snapshot").StartupSnapshot }
-  | { type: "botQueues"; queues: AppState["pendingQueued"] }
+  | { type: "startupSnapshot"; snapshot: import("./startup-snapshot").StartupSnapshot } | { type: "botQueues"; queues: AppState["pendingQueued"] }
   | { type: "sections"; sections: string[] } | { type: "sectionsOrdered"; sections: string[] } | { type: "departmentMeta"; departmentMeta: DepartmentMetaSnapshot }
   | { type: "botsOrdered"; botIds: string[] } | { type: "groupsOrdered"; groupIds: string[] }
   | { type: "sectionDeleted"; section: string; sections: string[] }
@@ -881,13 +877,9 @@ function reduceApp(state: AppState, action: Action): AppState {
         : action.type === "threadActive" ? bumpTranscriptGeneration(buffered, action.threadId) : buffered;
     }
   }
-  if (isNotificationFeedAction(action)) return { ...state, notifications: reduceNotificationFeed(state.notifications, action) };
+  if (isNotificationFeedAction(action)) return { ...state, notifications: reduceNotificationFeed(state.notifications, action) }; if (action.type === "startupSnapshot") return provisionalState(state, action.snapshot);
   switch (action.type) {
-    case "startupSnapshot":
-      if (state.hydrated === true || state.bots.length > 0) return state;
-      return { ...state, bots: action.snapshot.bots, sections: action.snapshot.sections, selectedId: action.snapshot.selectedId ?? state.selectedId, provisional: true };
-    case "hydrate": {
-      if (state.provisional) state = { ...state, bots: [], sections: [], provisional: undefined };
+    case "hydrate": { if (state.provisional) state = { ...state, bots: [], sections: [], provisional: undefined }; // live data replaces the startup snapshot
       const placed = keptPlaceBots(state.bots), selectedId = hydratedSelectedId(state.selectedId, [...action.bots, ...placed], action.groups, action.resumeId); // a bot open in place is My Cloud's
       const hydrated = {
         ...state,
@@ -2063,8 +2055,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [store] = useState(() => createAppStore<AppState, Action, ServerFrame>(reducer, withRememberedTrayPin(restoreBotSettingsSection(initialState))));
   const rawDispatch = store.dispatch, state = useSyncExternalStore(store.subscribe, store.getState, store.getState);
   const stateRef = useRef(state), selectionRevision = useRef(0);
-  stateRef.current = state;
-  useStartupSnapshot(store, rawDispatch);
+  stateRef.current = state; useStartupSnapshot(store, rawDispatch);
   const showThreads = useShowThreads();
   const showThreadsRef = useRef(showThreads);
   showThreadsRef.current = showThreads;

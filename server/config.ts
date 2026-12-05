@@ -193,14 +193,8 @@ const featureConfigSchema = z.object({
   showToolCalls: z.boolean().optional(),
   /** Built-in browser. On unless false; each bot also has its own switch. */
   browser: z.boolean().optional(),
-  /** Computer sharing. Off unless true, set by hand: there is no Settings toggle. */
-  sharedComputers: z.boolean().optional(),
-  /** Each page keeps the last bot list and open conversation's last lines to draw at start, before the server answers.
-   * Off unless true, set by hand: there is no Settings toggle. */
-  startupSnapshot: z.boolean().optional(),
-  /** A sidebar conversation's newest messages are read when the pointer or focus rests on it, before the click, and the
-   * code highlighter loads while the page is idle after start. Off unless true, set by hand: there is no Settings toggle. */
-  threadPrefetch: z.boolean().optional(),
+  /** Off unless true, set by hand (there is no Settings toggle). `sharedComputers`: computer sharing. `startupSnapshot`: each page keeps the last bot list and the open conversation's last lines to draw at start, before the server answers. `threadPrefetch`: a sidebar conversation's newest messages are read when the pointer or focus rests on it, and the code highlighter loads while the page is idle after start. */
+  sharedComputers: z.boolean().optional(), startupSnapshot: z.boolean().optional(), threadPrefetch: z.boolean().optional(),
   claudeUserMcp: z.boolean().optional(), // Claude bots also load this machine's Claude Code MCP servers. Off unless true: tools cost tokens.
   claudeUserSkills: z.boolean().optional(), // Claude bots also load the skills in ~/.claude/skills, in place. Off unless true.
   /** Retired: generated thread titles are always on. Still accepted so older config files load. */

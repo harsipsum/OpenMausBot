@@ -64,6 +64,12 @@ function shownBot(bot: Bot, open: boolean): Bot {
 }
 
 /** The snapshot of a hydrated state, or null when there is nothing worth keeping. */
+/** The store drawn from a startup snapshot: read-only (`provisional`) until live data replaces it, and never over live data. */
+export function provisionalState(state: AppState, snapshot: StartupSnapshot): AppState {
+  if (state.hydrated === true || state.bots.length > 0) return state;
+  return { ...state, bots: snapshot.bots, sections: snapshot.sections, selectedId: snapshot.selectedId ?? state.selectedId, provisional: true };
+}
+
 export function startupSnapshotOf(state: Pick<AppState, "bots" | "selectedId" | "sections" | "hydrated">, who: StartupWho, now = Date.now()): StartupSnapshot | null {
   if (state.hydrated !== true) return null;
   const bots = state.bots.filter((bot) => !isPlaceId(bot.id)).slice(0, STARTUP_SNAPSHOT_MAX_BOTS);
