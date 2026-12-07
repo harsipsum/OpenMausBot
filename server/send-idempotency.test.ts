@@ -68,6 +68,19 @@ describe("send idempotency", () => {
     });
   });
 
+  it("does not let one send id carry a different comment on a file", () => {
+    const sendId = "send_1234567890123456";
+    const first = [{ appId: "", label: "1 comment on survey.md: Say which hour." }];
+    const edited = [{ appId: "", label: "1 comment on survey.md: Say which day." }];
+    const message = userMessage({ text: "", pointed: first });
+    expect(acceptedSendMatch([message], sendId, "", undefined, undefined, first)).toEqual({ kind: "match", message });
+    expect(acceptedSendMatch([message], sendId, "", undefined, undefined, edited)).toEqual({ kind: "conflict" });
+    expect(acceptedSendMatch([message], sendId, "")).toEqual({ kind: "conflict" });
+    expect(acceptedSendMatch([userMessage()], sendId, "ship it", undefined, undefined, first)).toEqual({ kind: "conflict" });
+    expect(sendFingerprint("", undefined, undefined, edited)).not.toBe(sendFingerprint("", undefined, undefined, first));
+    expect(sendFingerprint("ship it")).toBe(sendFingerprint("ship it", undefined, undefined, []));
+  });
+
   it("coalesces simultaneous retries onto one operation", async () => {
     const sequencer = new SendSequencer();
     let releaseFirst = () => {};

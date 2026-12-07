@@ -627,7 +627,7 @@ export function Composer({
       const pointed = points ? [...points.pointed, ...points.comments] : undefined;
       const sending: ComposerDraftSnapshot = {
         ...sentDraft, ...(pointed ? { pointed, commentIds: points!.commentIds } : {}),
-        sendId: restoredSendId(sentDraftId) === undefined ? sentDraft.sendId : restoredSendIdFor(sentDraftId, points?.commentIds ?? []) ?? randomUuid(),
+        sendId: restoredSendId(sentDraftId) === undefined ? sentDraft.sendId : restoredSendIdFor(sentDraftId, pointed ?? []) ?? randomUuid(),
       };
       dispatch({
         type: "send", botId: bot.id, text: body, sendId: sending.sendId, replyToId: sentThread === threadId ? replyTo?.id : undefined, threadId: sentThread, dataContext, mode: effectiveChannelMode, mentions: sentDraft.mentions,

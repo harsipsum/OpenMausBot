@@ -59,10 +59,11 @@ async function fixture() {
   const accept: BotMessageRouteDeps["acceptDirectSend"] = (input, guardedStart) => {
     state.accepted.push(input);
     if (guardedStart) return guardedStart(store.projectBotForTask(input.botId, input.threadId)!);
-    return sequencer.run(input.sendId ? `bot:${input.botId}:${input.threadId}:${input.sendId}` : undefined, sendFingerprint(input.text, input.replyTo?.id), async () => {
+    return sequencer.run(input.sendId ? `bot:${input.botId}:${input.threadId}:${input.sendId}` : undefined, sendFingerprint(input.text, input.replyTo?.id, undefined, input.app?.pointed), async () => {
       if (state.refuse) throw state.refuse;
       if (input.sendId) {
-        const match = acceptedSendMatch(store.messagesFor(input.threadId), input.sendId, input.text, input.replyTo?.id);
+        const match = acceptedSendMatch(store.messagesFor(input.threadId), input.sendId, input.text, input.replyTo?.id, undefined, input.app?.pointed);
+        if (match.kind === "conflict") throw Object.assign(new Error("sendId already belongs to another message"), { status: 409 });
         if (match.kind === "match") return { ok: true as const, threadId: input.threadId, message: match.message };
         const waiting = queuedSteeredMessage(input.botId, input.threadId, input.sendId);
         if (waiting) return { ok: true as const, queued: true as const, queueId: waiting.id, threadId: input.threadId };
@@ -75,7 +76,7 @@ async function fixture() {
         return { ok: true as const, queued: true as const, queueId: queued.id, threadId: input.threadId };
       }
       const message = store.appendMessage(input.threadId, {
-        role: "user", kind: "text", text: input.text, replyToId: input.replyTo?.id, sendId: input.sendId, ...fromApp,
+        role: "user", kind: "text", text: input.text, replyToId: input.replyTo?.id, sendId: input.sendId, ...fromApp, ...(input.app?.pointed ? { pointed: input.app.pointed } : {}),
         ...(state.mode === "steer" ? { steered: true } : {}),
       });
       return state.mode === "steer"
@@ -399,6 +400,24 @@ describe("POST /api/bots/:id/messages with pointed", () => {
     expect(state.prompts[0]).toContain("1. file reports/lake-survey.md, line 3; quote: Tuesday was the busiest");
     expect(state.prompts[0]).toContain("The person's comments, by number:\n1. Say which hour was busiest.");
     expect(state.accepted[0]!.app?.pointed).toEqual([{ appId: "", label: "1 comment on lake-survey.md: Say which hour was busiest." }]);
+    expect(sent()).toHaveLength(1);
+  });
+
+  it("answers a resent comment with its first receipt, and refuses a changed comment under the same send id", async () => {
+    const { threadId, post, sent } = await fixture();
+    const comment = {
+      kind: "file", threadId, path: "reports/lake-survey.md", quote: "Tuesday was the busiest", before: "", after: "",
+      anchor: { kind: "lines", startLine: 3, endLine: 3, start: 40, end: 63 }, note: "Say which hour was busiest.",
+    };
+    const id = sendId();
+    const first = await post({ threadId, sendId: id, text: "", pointed: [comment] });
+    expect(first.status).toBe(202);
+    const resent = await post({ threadId, sendId: id, text: "", pointed: [comment] });
+    expect(resent.status).toBe(202);
+    expect((resent.body as { message: Message }).message.id).toBe((first.body as { message: Message }).message.id);
+    const edited = await post({ threadId, sendId: id, text: "", pointed: [{ ...comment, note: "Say which day was busiest." }] });
+    expect(edited.body).toEqual({ error: "sendId already belongs to another message" });
+    expect(edited.status).toBe(409);
     expect(sent()).toHaveLength(1);
   });
 });

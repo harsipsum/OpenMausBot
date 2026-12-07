@@ -34,6 +34,7 @@ export function acceptedSendMatch(
   text: string,
   replyToId?: string,
   channelMode?: "chat" | "goal",
+  pointed?: Message["pointed"],
 ): AcceptedSendMatch {
   const message = messages.find((candidate) => candidate.sendId === sendId);
   if (!message) return { kind: "none" };
@@ -42,7 +43,8 @@ export function acceptedSendMatch(
     message.kind !== "text" ||
     message.text !== text ||
     message.replyToId !== replyToId ||
-    (message.channelMode ?? "chat") !== (channelMode ?? "chat")
+    (message.channelMode ?? "chat") !== (channelMode ?? "chat") ||
+    JSON.stringify(message.pointed ?? []) !== JSON.stringify(pointed ?? [])
   ) {
     return { kind: "conflict" };
   }
@@ -77,8 +79,9 @@ export class SendSequencer {
   }
 }
 
-export function sendFingerprint(text: string, replyToId?: string, channelMode?: "chat" | "goal"): string {
-  return JSON.stringify([text, replyToId ?? null, channelMode ?? null]);
+/** A send's identity: its text, reply, mode, and what it pointed at or commented on, as its transcript row shows them. */
+export function sendFingerprint(text: string, replyToId?: string, channelMode?: "chat" | "goal", pointed?: Message["pointed"]): string {
+  return JSON.stringify([text, replyToId ?? null, channelMode ?? null, ...(pointed?.length ? [pointed] : [])]);
 }
 
 /** A Stop's `stopId`: the same client-generated form as a `sendId`. Null when one is sent but malformed. */

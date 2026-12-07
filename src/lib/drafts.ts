@@ -43,7 +43,7 @@ export interface ComposerSendSnapshot extends FailedComposerSendInput {
 }
 const failedSends = new Map<string, FailedComposerSend[]>();
 const failedSendListeners = new Map<string, Set<(sends: FailedComposerSend[]) => void>>();
-type RestoredSend = { sendId: string; requestText?: string; commentIds?: string[] };
+type RestoredSend = { sendId: string; requestText?: string; pointed?: string };
 const restoredSends = new Map<string, RestoredSend>();
 let failedSendSequence = 0;
 
@@ -280,13 +280,11 @@ export function restoredRequestText(draftId: string): string | undefined {
   return restoredSend(draftId)?.requestText;
 }
 
-/** The send identity a restored draft may reuse with these file comments: the server answers a reused identity with
- * the first send's receipt, so a different set of comments needs a new one. */
-export function restoredSendIdFor(draftId: string, commentIds: readonly string[]): string | undefined {
+/** The send identity a restored draft may reuse with these page parts and file comments: the server refuses a reused
+ * identity that carries different ones, so a send whose parts or comments changed needs a new one. */
+export function restoredSendIdFor(draftId: string, pointed: readonly PointedItem[]): string | undefined {
   const send = restoredSend(draftId);
-  const before = [...(send?.commentIds ?? [])].sort();
-  const now = [...commentIds].sort();
-  return send && before.length === now.length && before.every((id, index) => id === now[index]) ? send.sendId : undefined;
+  return send && (send.pointed ?? "[]") === JSON.stringify(pointed) ? send.sendId : undefined;
 }
 function restoredSend(draftId: string): RestoredSend | undefined {
   const memory = restoredSends.get(draftId);
@@ -295,8 +293,7 @@ function restoredSend(draftId: string): RestoredSend | undefined {
   if (!stored || (typeof stored !== "string" && typeof stored !== "object")) return undefined;
   const value = typeof stored === "string" ? { sendId: stored } : stored as Record<string, unknown>;
   if (typeof value.sendId !== "string" || (value.requestText !== undefined && typeof value.requestText !== "string")) return undefined;
-  const commentIds = Array.isArray(value.commentIds) ? value.commentIds.filter((id): id is string => typeof id === "string") : undefined;
-  const send = { sendId: value.sendId, requestText: value.requestText, ...(commentIds?.length ? { commentIds } : {}) };
+  const send = { sendId: value.sendId, requestText: value.requestText, ...(typeof value.pointed === "string" ? { pointed: value.pointed } : {}) };
   restoredSends.set(draftId, send);
   return send;
 }
@@ -544,7 +541,7 @@ export function recoverFailedComposerSend(sent: ComposerSendSnapshot): "restored
     channelMode: sent.channelMode,
   });
   // The response may have vanished after the server accepted it: the next Send reuses this identity.
-  const retry = { sendId: sent.sendId, requestText: sent.requestText, ...(sent.commentIds?.length ? { commentIds: sent.commentIds } : {}) };
+  const retry = { sendId: sent.sendId, requestText: sent.requestText, ...(sent.pointed?.length ? { pointed: JSON.stringify(sent.pointed) } : {}) };
   restoredSends.set(sent.draftId, retry);
   setStoredSendId(getStore(), sent.draftId, retry);
   return "restored";

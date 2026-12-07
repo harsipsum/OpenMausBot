@@ -106,6 +106,23 @@ describe("a message with comments on files and no typed words", () => {
     expect(fixture.dispatch.mock.calls[2]![0].sendId).not.toBe(first.sendId);
   });
 
+  it("sends a restored draft under a new identity when the parts of a page it points at changed", () => {
+    const part = { appId: "m-page", rev: 0, tag: "button", role: "button", text: "Choose Pro", selector: "main > button", html: "<button>Choose Pro</button>", title: "Pricing" };
+    addPointedChip(bot.threadId, part);
+    restoreComposerDraft(draftId, { text: "make this green", attachments: [] });
+    render();
+    enter();
+    const [[first]] = fixture.dispatch.mock.calls;
+    flushSync(() => first.onError());
+    enter();
+    expect(fixture.dispatch.mock.calls[1]![0].sendId).toBe(first.sendId);
+    flushSync(() => fixture.dispatch.mock.calls[1]![0].onError());
+    flushSync(() => addPointedChip(bot.threadId, { ...part, text: "Choose Team", selector: "main > button + button" }));
+    enter();
+    expect(fixture.dispatch.mock.calls[2]![0].pointed).toHaveLength(2);
+    expect(fixture.dispatch.mock.calls[2]![0].sendId).not.toBe(first.sendId);
+  });
+
   it("still needs words to go with parts of a page", () => {
     addPointedChip(bot.threadId, { appId: "m-page", rev: 0, tag: "button", role: "button", text: "Choose Pro", selector: "main > button", html: "<button>Choose Pro</button>", title: "Pricing" });
     render();

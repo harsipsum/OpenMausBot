@@ -7094,13 +7094,13 @@ async function acceptDirectSend(
   if (refused) throw refused;
   return sendSequencer.run(
     sendId ? `bot:${botId}:${threadId}:${sendId}` : undefined,
-    sendFingerprint(text, replyTo?.id),
+    sendFingerprint(text, replyTo?.id, undefined, app?.pointed),
     async (): Promise<DirectSendReceipt> => {
       if (sendId) {
         if (cancelledChatFollowup("bot", botId, threadId, sendId)) {
           throw Object.assign(new Error("this queued sendId was cancelled; send a new message to try again"), { status: 409 });
         }
-        const accepted = acceptedSendMatch(store.messagesFor(threadId), sendId, text, replyTo?.id);
+        const accepted = acceptedSendMatch(store.messagesFor(threadId), sendId, text, replyTo?.id, undefined, app?.pointed);
         if (accepted.kind === "conflict") {
           throw Object.assign(new Error("sendId already belongs to another message"), { status: 409 });
         }
@@ -7116,7 +7116,7 @@ async function acceptDirectSend(
         }
         const queued = queuedSteeredMessage(botId, threadId, sendId);
         if (queued) {
-          if (queued.text !== text || queued.replyToId !== replyTo?.id) {
+          if (queued.text !== text || queued.replyToId !== replyTo?.id || JSON.stringify(queued.pointedRefs ?? []) !== JSON.stringify(app?.pointed ?? [])) {
             throw Object.assign(new Error("sendId already belongs to another message"), { status: 409 });
           }
           return { ok: true as const, queued: true as const, queueId: queued.id, threadId, at: queued.queuedAt, reason: queued.reason, why: waitWords.queued(threadId, queued.reason), ...(queued.blockedBy === "images" ? { blockedBy: "images" as const } : {}) };
