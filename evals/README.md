@@ -127,3 +127,16 @@ By default it runs the scripted engine through a real server, like tier 1. The r
 `evals/turn-routing` runs `classifyTurn` (`server/turn-route.ts`) over labelled messages. Each case says the tier a person would pick: `simple` when a quick model answers as well as the full one. A miss is `cautious` (the full model for a simple turn, which costs only money) or `eager` (the quick model for a turn that needed the full one, which costs the answer). The cases lean towards the hard ones: short weighty decisions, tool requests whose verb is not in the action list, and other languages. So the counts are a baseline for a router to beat, not an accuracy rate. The test pins today's misses; a router change updates them in the same PR.
 
     npx vitest run --config evals/vitest.config.ts evals/turn-routing
+
+## Memory replay: does a long history still remember?
+
+`evals/memory-replay` replays 600 turns of a synthetic conversation (invented people, projects and companies, fixed seed) through OMB's own memory. 260 facts are saved with `memory_update`, 30 of them corrected later, skills run now and then, and the last 120 turns ask about every early fact, every corrected fact and a sample of the rest. A scripted writer follows OMB's memory rules using only what a turn shows it: it supersedes an old entry it can see and appends when it cannot. No model runs.
+
+The hard cases ride on the same turns: a third of the corrections are paraphrased ("Heron slipped, the release date is now May 9") and saved as said, and a third elliptical ("Actually make it May 9", right after a question about the fact); half the questions that have another form name the person the other way ("Avery's area" for "Avery looks after"); 40 facts start with an older value already in `memory/archive.md` that nothing struck, as on a computer upgrading with a full archive, and the writer never notices half of them; some chat turns share two or three words with a saved fact and nothing else, the way ordinary requests do, and some are three words long; ten "Tell me about X" questions close the conversation, each scored on every fact about X. Every hundred turns is a new chat, and recall searches the earlier ones, never the chat a turn is in, as in production.
+
+Each question gets what a real turn gets: MEMORY.md in the system prompt and the passages automatic recall adds. An answer counts when the fact's latest value is in one of them. Otherwise the replay tries `session_search` with the question, to tell a fact the model could still dig up from one that is lost. It reports tokens per answer, per ordinary chat turn and per turn (memory rules, notes and recall, at about 4 bytes per token), an older value recalled from an earlier chat, and a forgetting check: saved facts never asked about, asked facts that never reached the model, and installed skills with no recorded use.
+
+    npx vitest run --config evals/vitest.config.ts evals/memory-replay
+    node --experimental-strip-types evals/memory-replay/run-memory-replay.ts [--seed N] [--turns N] [--out FILE]
+
+The test pins today's results for the default seed, like `turn-routing`: a change to recall updates them in the same PR. What it leaves out: the recent turns the model also sees, memory upkeep's model calls, and whether a model picks the right line from what it is shown.
