@@ -128,6 +128,13 @@ export function createTaskRoutes(deps: TaskRouteDeps): RouteHandler & { deleteTa
     }
     return result;
   };
+  /** A person's delete that left the bot a new, empty conversation in place of the one they were in: they write there next. */
+  const personDeleteTasks = (botId: string, threadIds: string[]) => {
+    const before = new Set(store.bot(botId)?.tasks?.map((task) => task.threadId) ?? []);
+    const result = deleteTasks(botId, threadIds);
+    if (result && !before.has(result.bot.threadId)) madeThread(botId, result.bot.threadId);
+    return result;
+  };
   return Object.assign(async ({ req, res, url, path, method, auth, json, readBody }: Parameters<RouteHandler>[0]) => {
     let m: RegExpMatchArray | null = null;
 
@@ -278,7 +285,7 @@ export function createTaskRoutes(deps: TaskRouteDeps): RouteHandler & { deleteTa
         else if (parsed.scope === "closed" && outsideClosedScope(store.taskByThread(bot.id, threadId))) refused.push({ threadId, reason: "not-closed" });
         else allowed.push(threadId);
       }
-      const result = deleteTasks(bot.id, allowed);
+      const result = personDeleteTasks(bot.id, allowed);
       if (!result) return json(res, 404, { error: "no such bot" });
       for (const threadId of result.missing) refused.push({ threadId, reason: "not-found" });
       return json(res, 200, { bot: publicBot(result.bot), deleted: result.deleted, refused });
@@ -462,7 +469,7 @@ export function createTaskRoutes(deps: TaskRouteDeps): RouteHandler & { deleteTa
       if (!bot) return json(res, 404, { error: "no such task" });
       const refusal = deleteRefusal(auth, bot.id, m[2]);
       if (refusal) return json(res, refusal.status, { error: refusal.error });
-      const updated = deleteTasks(bot.id, [m[2]]);
+      const updated = personDeleteTasks(bot.id, [m[2]]);
       if (!updated?.deleted.length) return json(res, 404, { error: "no such task" });
       return json(res, 200, { bot: publicBot(updated.bot) });
     }
