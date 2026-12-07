@@ -8585,5 +8585,10 @@
   "sideChat.title": "사이드 채팅",
   "sideChat.tabs": "이 채팅 옆에 열린 스레드",
   "sideChat.closeTab": "{title} 닫기",
-  "subagent.openSide": "{title}을(를) 이 채팅 옆에 열기"
+  "subagent.openSide": "{title}을(를) 이 채팅 옆에 열기",
+  "composer.command.btwDesc": "오른쪽에 사이드 채팅 열기(/side도 가능)",
+  "composer.command.btwSend": "사이드 채팅 열기",
+  "sideChat.dismiss": "닫기",
+  "sideChat.roomRefused": "사이드 채팅은 봇 자신의 채팅에서 열립니다. 봇을 열고 거기서 /side를 입력하세요.",
+  "sideChat.phoneRefused": "사이드 채팅은 채팅 옆에 열리므로 더 넓은 창이 필요합니다. 창을 넓히거나 /new로 새 스레드를 시작하세요."
 }

@@ -25,20 +25,21 @@ vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 // The model picker in Advanced mode's footer reads a store this file does not build.
 vi.mock("./ModelPicker", () => ({ ModelPicker: () => null }));
 vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => true }));
+const extraSkills = vi.hoisted(() => [] as Array<{ name: string; description: string }>);
 vi.mock("@/lib/use-slash-skills", () => ({
   useSlashSkills: (_botId: string | undefined, _threadId: string, active: boolean) =>
-    active ? [{ name: "standup", description: "Writes the weekly standup note." }, { name: "fork-release", description: "Prepares a release." }] : [],
+    active ? [{ name: "standup", description: "Writes the weekly standup note." }, { name: "fork-release", description: "Prepares a release." }, ...extraSkills] : [],
 }));
 vi.mock("./CallView", () => ({ CallButton: () => null }));
 const sideApi = vi.hoisted(() => vi.fn());
-// Only side-question calls go to the mock; the conversation commands (/compact) still reach the stubbed fetch.
+// Only side chat forks go to the mock; the conversation commands (/compact) still reach the stubbed fetch.
 vi.mock("@/state/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/state/api")>();
-  return { ...actual, api: (path: string, init?: Parameters<typeof actual.api>[1]) => path.startsWith("/api/side-question") ? sideApi(path, init) : actual.api(path, init) };
+  return { ...actual, api: (path: string, init?: Parameters<typeof actual.api>[1]) => path.endsWith("/forks") ? sideApi(path, init) : actual.api(path, init) };
 });
 
 import { Composer } from "./Composer";
-import { currentSideQuestion, resetSideQuestion } from "@/state/side-question";
+import { resetSideChat } from "@/state/side-chat";
 
 const bot: Bot = {
   id: "slash-bot", threadId: "slash-thread", name: "Atlas", title: "", description: "",
@@ -67,7 +68,7 @@ describe("the / menu in the composer", () => {
   });
 
   afterEach(() => {
-    resetSideQuestion();
+    resetSideChat();
     sideApi.mockReset();
     flushSync(() => root.unmount());
     container.remove();
@@ -163,12 +164,12 @@ describe("the / menu in the composer", () => {
     expect(input.value).toBe("");
   });
 
-  it("offers no /fork in a blank new chat, which has no thread to fork yet", () => {
+  it("offers no /fork in a blank new chat, which has no thread to fork yet, but does offer a side chat", () => {
     const blank = newChatThreadId(bot.id);
     const blankDraft = `bot:${bot.id}:${blank}`;
     flushSync(() => root.render(createElement(Composer, { bot: { ...bot, threadId: blank } })));
     fill("/", 1, blankDraft);
-    expect(labels()).toEqual(["/goal", "/learn", "/setup", "/burst", "/fork-release", "/standup"]);
+    expect(labels()).toEqual(["/goal", "/learn", "/setup", "/burst", "/btw", "/fork-release", "/standup"]);
     const input = fill("/fork", 5, blankDraft);
     press(input, "Escape");
     expect(options()).toEqual([]);
@@ -200,46 +201,89 @@ describe("the / menu in the composer", () => {
     expect(dispatch.mock.calls.map(([action]) => action.type)).toEqual(["forkMessage", "forkMessage"]);
   });
 
-  it("asks a /btw question beside the chat instead of sending it, even while the bot works", async () => {
+  const actions = () => dispatch.mock.calls.map(([action]) => action);
+
+  it("opens a side chat on the right with /btw and sends the question there, never into the working turn", async () => {
     flushSync(() => root.render(createElement(Composer, { bot: { ...bot, busy: true } })));
-    sideApi.mockResolvedValueOnce({ sideId: "side-1", text: "A **test** copy of the site." });
+    sideApi.mockResolvedValueOnce({ task: { threadId: "side-1" } });
     const input = fill("/btw what is staging?");
     press(input, "Enter");
-    expect(input.value).toBe("");
-    expect(dispatch.mock.calls.map(([action]) => action.type)).not.toContain("send");
-    expect(sideApi).toHaveBeenCalledWith("/api/side-question", expect.objectContaining({ method: "POST" }));
-    expect(JSON.parse(sideApi.mock.calls[0]![1].body)).toEqual({ botId: bot.id, threadId: bot.threadId, text: "what is staging?" });
-    await vi.waitFor(() => expect(currentSideQuestion()?.status).toBe("idle"));
-    const drawer = container.querySelector<HTMLElement>("[data-side-question]")!;
-    expect(drawer.getAttribute("aria-label")).toBe("Side question");
-    expect(drawer.textContent).toContain("what is staging?");
-    expect(drawer.querySelector("strong")?.textContent).toBe("test");
-    flushSync(() => drawer.querySelector<HTMLButtonElement>('[aria-label="Close side question"]')!.click());
-    expect(container.querySelector("[data-side-question]")).toBeNull();
-    expect(sideApi).toHaveBeenLastCalledWith("/api/side-question/side-1", expect.objectContaining({ method: "DELETE" }));
+    await vi.waitFor(() => expect(input.value).toBe(""));
+    expect(sideApi).toHaveBeenCalledWith(`/api/bots/${bot.id}/tasks/${bot.threadId}/forks`, expect.objectContaining({ method: "POST" }));
+    expect(JSON.parse(sideApi.mock.calls[0]![1].body)).toEqual({ latest: true, sideChat: true, branchLeafId: "visible-leaf" });
+    await vi.waitFor(() => expect(actions()).toContainEqual(expect.objectContaining({ type: "openForkPanel", kind: "bot", ownerId: bot.id, threadId: "side-1", focusComposer: true })));
+    expect(actions().filter((action) => action.type === "send")).toEqual([expect.objectContaining({ botId: bot.id, threadId: "side-1", text: "what is staging?" })]);
+    expect(actions().map((action) => action.type)).not.toContain("steer");
   });
 
   it("never steers or queues a /btw question into the working turn, on the alternate send key either", async () => {
     flushSync(() => root.render(createElement(Composer, { bot: { ...bot, busy: true } })));
-    sideApi.mockResolvedValueOnce({ sideId: "side-1", text: "Yes." });
+    sideApi.mockResolvedValueOnce({ task: { threadId: "side-1" } });
     const input = fill("/btw is this safe?");
     flushSync(() => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", ctrlKey: true, metaKey: true, bubbles: true })));
-    expect(input.value).toBe("");
-    expect(dispatch.mock.calls.map(([action]) => action.type)).not.toContain("send");
-    expect(dispatch.mock.calls.map(([action]) => action.type)).not.toContain("steer");
+    await vi.waitFor(() => expect(input.value).toBe(""));
     expect(sideApi).toHaveBeenCalledTimes(1);
-    await vi.waitFor(() => expect(currentSideQuestion()?.status).toBe("idle"));
+    await vi.waitFor(() => expect(actions().map((action) => action.type)).toContain("openForkPanel"));
+    expect(actions().filter((action) => action.type === "send").map((action) => action.threadId)).toEqual(["side-1"]);
+    expect(actions().map((action) => action.type)).not.toContain("steer");
   });
 
-  it("opens an empty drawer on a bare /btw, also through /byb in the menu", () => {
-    const input = fill("/byb");
+  it("opens an empty side chat on a bare /side or /btw with Enter, sending nothing, also through /byb in the menu", async () => {
+    fill("/sid");
     expect(labels()).toContain("/btw");
+    for (const command of ["/side", "/btw", "/byb"]) {
+      dispatch.mockClear();
+      sideApi.mockResolvedValueOnce({ task: { threadId: `side-${command.slice(1)}` } });
+      const input = fill(command);
+      press(input, "Enter");
+      await vi.waitFor(() => expect(input.value).toBe(""));
+      await vi.waitFor(() => expect(actions()).toContainEqual(expect.objectContaining({ type: "openForkPanel", threadId: `side-${command.slice(1)}`, focusComposer: true })));
+      expect(actions().map((action) => action.type)).not.toContain("send");
+    }
+    expect(sideApi).toHaveBeenCalledTimes(3);
+  });
+
+  it("opens the side chat from the branch on screen, after a leading space, and over a skill whose name starts with side", async () => {
+    extraSkills.splice(0, extraSkills.length, { name: "side-notes", description: "Keeps side notes." });
+    try {
+      for (const [typed, highlight] of [["/side", 0], ["/side", 1], ["  /side", 0], [" /btw look", 0]] as const) {
+        sideApi.mockClear(); dispatch.mockClear();
+        sideApi.mockResolvedValueOnce({ task: { threadId: "side-x" } });
+        const input = fill(typed);
+        for (let step = 0; step < highlight; step++) press(input, "ArrowDown");
+        press(input, "Enter");
+        await vi.waitFor(() => expect(sideApi, typed).toHaveBeenCalledTimes(1));
+        expect(JSON.parse(sideApi.mock.calls[0]![1].body)).toEqual({ latest: true, sideChat: true, branchLeafId: "visible-leaf" });
+      }
+    } finally { extraSkills.splice(0); }
+  });
+
+  it("keeps the command in the composer and says why when the side chat does not open", async () => {
+    sideApi.mockRejectedValueOnce(new Error("This bot is paused."));
+    const input = fill("/side check the logs");
     press(input, "Enter");
-    expect(input.value).toBe("");
-    expect(sideApi).not.toHaveBeenCalled();
-    const drawer = container.querySelector<HTMLElement>("[data-side-question]")!;
-    expect(drawer.textContent).toContain("Ask something without adding it to this chat.");
-    expect(document.activeElement).toBe(drawer.querySelector("textarea"));
+    await vi.waitFor(() => expect(container.querySelector("[data-side-chat-error]")?.textContent).toContain("This bot is paused."));
+    expect(input.value).toBe("/side check the logs");
+    expect(actions().map((action) => action.type)).not.toContain("send");
+  });
+
+  it("keeps the command until the side chat is open, keeps what was typed meanwhile, and shows a failure only in its own chat until the next keystroke", async () => {
+    let open!: (value: unknown) => void;
+    sideApi.mockReturnValueOnce(new Promise((resolve) => { open = resolve; }));
+    const input = fill("/side check the logs");
+    press(input, "Enter");
+    expect(input.value).toBe("/side check the logs");
+    fill("something else");
+    open({ task: { threadId: "side-k" } });
+    await vi.waitFor(() => expect(actions()).toContainEqual(expect.objectContaining({ type: "openForkPanel", threadId: "side-k" })));
+    expect(input.value).toBe("something else");
+
+    sideApi.mockRejectedValueOnce(new Error("This bot is paused."));
+    const again = fill("/side check again");
+    press(again, "Enter");
+    await vi.waitFor(() => expect(container.querySelector("[data-side-chat-error]")).not.toBeNull());
+    flushSync(() => root.render(createElement(Composer, { bot: { ...bot, threadId: "other-thread" } })));
+    expect(container.querySelector("[data-side-chat-error]")).toBeNull();
   });
 
   it("completes /fo with Tab and forks on submission", () => {

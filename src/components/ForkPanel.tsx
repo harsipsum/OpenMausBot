@@ -119,6 +119,7 @@ export function ForkPanel({ full = false }: { full?: boolean }) {
     closeSideTab({ kind: panel.kind, ownerId: panel.ownerId, threadId: panel.threadId },
       { shown: panel.threadId, unused: !panel.loading && sideChatUnused(botTask, panel.messages), dispatch });
   };
+  const sideTitle = botTask?.sideOf && (!botTask.title || botTask.title === "New thread") ? t("sideChat.title") : undefined;
   const roomThread = beside && !fork && Boolean(group);
   const inPlace = full && roomThread;
 
@@ -154,7 +155,7 @@ export function ForkPanel({ full = false }: { full?: boolean }) {
             data-thread-back="" className="ui-icon-button shrink-0" onClick={close}><ArrowLeft size={16} aria-hidden="true" /></button>}
           {!fork && group && groupTask ? <ThreadPanelHeading group={group} task={groupTask} messages={panel.messages} working={Boolean(openedGroup?.working || openedGroup?.busyBotId)} work={work} onClose={closeAll}
             roomShown={!inPlace && roomShown} /> : <div className="min-w-0 flex-1">
-            <h2 dir="auto" title={task?.title} className="truncate text-[15px] font-semibold leading-5 text-ink">{fork || botTask ? task?.title ?? label : label}</h2>
+            <h2 dir="auto" title={sideTitle ?? task?.title} className="truncate text-[15px] font-semibold leading-5 text-ink">{fork || botTask ? sideTitle ?? task?.title ?? label : label}</h2>
             <p dir="auto" className="truncate text-[12px] leading-4 text-ink-secondary">{group ? groupDisplayName(group) : bot && botTask ? <ThreadParentLink botId={bot.id} threadId={botTask.threadId} fallback={bot.name} /> : bot?.name}</p>
           </div>}
           {!inPlace && <button type="button" aria-label={fork ? t("chat.closeForkPanel") : t("room.thread.close")} title={fork ? t("chat.closeForkPanel") : t("room.thread.close")}
@@ -162,7 +163,7 @@ export function ForkPanel({ full = false }: { full?: boolean }) {
         </header>
       ) : (
         <div className="flex items-center justify-between border-b border-hairline px-4 py-2 text-sm font-medium text-ink">
-          <span className="truncate">{task?.title ?? t("chat.forkPanel")}</span>
+          <span className="truncate">{sideTitle ?? task?.title ?? t("chat.forkPanel")}</span>
           <button type="button" aria-label={t("chat.closeForkPanel")} className="rounded p-1 text-ink-secondary hover:bg-raised hover:text-ink"
             onClick={closeAll}><X size={16} /></button>
         </div>

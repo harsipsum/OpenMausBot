@@ -4789,5 +4789,10 @@
   "sideChat.title": "Discussion annexe",
   "sideChat.tabs": "Fils ouverts à côté de cette discussion",
   "sideChat.closeTab": "Fermer {title}",
-  "subagent.openSide": "Ouvrir {title} à côté de cette discussion"
+  "subagent.openSide": "Ouvrir {title} à côté de cette discussion",
+  "composer.command.btwDesc": "Ouvrir une discussion annexe à droite (aussi /side)",
+  "composer.command.btwSend": "Ouvrir la discussion annexe",
+  "sideChat.dismiss": "Ignorer",
+  "sideChat.roomRefused": "Les discussions annexes s’ouvrent dans la discussion propre d’un bot. Ouvre le bot et tape /side là-bas.",
+  "sideChat.phoneRefused": "Les discussions annexes s’ouvrent à côté de la discussion : il faut une fenêtre plus large. Élargis-la, ou commence un nouveau fil avec /new."
 }

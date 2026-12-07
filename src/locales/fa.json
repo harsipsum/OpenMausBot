@@ -2500,5 +2500,10 @@
   "sideChat.title": "گفت‌وگوی کناری",
   "sideChat.tabs": "رشته‌های باز در کنار این گفت‌وگو",
   "sideChat.closeTab": "بستن {title}",
-  "subagent.openSide": "باز کردن {title} کنار این گفت‌وگو"
+  "subagent.openSide": "باز کردن {title} کنار این گفت‌وگو",
+  "composer.command.btwDesc": "باز کردن گفت‌وگوی کناری در سمت راست (یا /side)",
+  "composer.command.btwSend": "باز کردن گفت‌وگوی کناری",
+  "sideChat.dismiss": "بستن",
+  "sideChat.roomRefused": "گفت‌وگوهای کناری در گفت‌وگوی خود ربات باز می‌شوند. ربات را باز کن و آنجا /side بنویس.",
+  "sideChat.phoneRefused": "گفت‌وگوهای کناری کنار گفت‌وگو باز می‌شوند، پس پنجره‌ای پهن‌تر لازم است. پنجره را پهن‌تر کن یا با /new رشته‌ای تازه شروع کن."
 }

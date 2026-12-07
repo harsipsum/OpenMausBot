@@ -5230,5 +5230,10 @@
   "sideChat.title": "Seitenchat",
   "sideChat.tabs": "Threads neben diesem Chat",
   "sideChat.closeTab": "{title} schließen",
-  "subagent.openSide": "{title} neben diesem Chat öffnen"
+  "subagent.openSide": "{title} neben diesem Chat öffnen",
+  "composer.command.btwDesc": "Seitenchat rechts öffnen (auch /side)",
+  "composer.command.btwSend": "Seitenchat öffnen",
+  "sideChat.dismiss": "Schließen",
+  "sideChat.roomRefused": "Seitenchats öffnen sich im eigenen Chat eines Bots. Öffne den Bot und tippe dort /side.",
+  "sideChat.phoneRefused": "Seitenchats öffnen sich neben dem Chat und brauchen ein breiteres Fenster. Mach es breiter oder starte mit /new einen neuen Thread."
 }

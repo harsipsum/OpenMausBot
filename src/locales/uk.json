@@ -5061,5 +5061,10 @@
   "sideChat.title": "Бічний чат",
   "sideChat.tabs": "Гілки, відкриті поруч із цим чатом",
   "sideChat.closeTab": "Закрити {title}",
-  "subagent.openSide": "Відкрити {title} поруч із цим чатом"
+  "subagent.openSide": "Відкрити {title} поруч із цим чатом",
+  "composer.command.btwDesc": "Відкрити бічний чат праворуч (також /side)",
+  "composer.command.btwSend": "Відкрити бічний чат",
+  "sideChat.dismiss": "Закрити",
+  "sideChat.roomRefused": "Бічні чати відкриваються у власному чаті бота. Відкрий бота й набери там /side.",
+  "sideChat.phoneRefused": "Бічні чати відкриваються поруч із чатом, тож потрібне ширше вікно. Розшир його або почни нову гілку через /new."
 }

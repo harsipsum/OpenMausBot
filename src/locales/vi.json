@@ -7041,5 +7041,10 @@
   "sideChat.title": "Trò chuyện phụ",
   "sideChat.tabs": "Các luồng mở bên cạnh cuộc trò chuyện này",
   "sideChat.closeTab": "Đóng {title}",
-  "subagent.openSide": "Mở {title} bên cạnh cuộc trò chuyện này"
+  "subagent.openSide": "Mở {title} bên cạnh cuộc trò chuyện này",
+  "composer.command.btwDesc": "Mở trò chuyện phụ bên phải (hoặc /side)",
+  "composer.command.btwSend": "Mở trò chuyện phụ",
+  "sideChat.dismiss": "Bỏ qua",
+  "sideChat.roomRefused": "Trò chuyện phụ mở trong cuộc trò chuyện riêng của bot. Hãy mở bot và gõ /side ở đó.",
+  "sideChat.phoneRefused": "Trò chuyện phụ mở bên cạnh cuộc trò chuyện nên cần cửa sổ rộng hơn. Hãy mở rộng cửa sổ, hoặc bắt đầu luồng mới bằng /new."
 }

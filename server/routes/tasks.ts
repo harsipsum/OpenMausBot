@@ -34,7 +34,7 @@ export interface TaskRouteDeps {
   store: Pick<Store,
     | "bot" | "bots" | "taskByThread" | "project" | "projectBotForTask" | "patchTask" | "patchProject" | "tasks"
     | "switchTaskModel" | "switchTask" | "retitleTask" | "taskTitleChanges" | "reorderProjects" | "refreshTaskPermissions" | "messagesTail"
-    | "messagesFor" | "deleteTasks" | "deleteProject" | "createTask" | "forkTask" | "createProject" | "appendMessage">;
+    | "messagesFor" | "deleteTasks" | "deleteProject" | "createTask" | "forkTask" | "sideChatTask" | "createProject" | "appendMessage" | "threadChangedInPlace">;
   sideConversations: Pick<SideConversations, "get" | "drop">;
   /** On a Cloud home only the owner changes how a bot asks for approval. */
   cloudHome: boolean;
@@ -184,6 +184,13 @@ export function createTaskRoutes(deps: TaskRouteDeps): RouteHandler & { deleteTa
       if (!fork) return json(res, 400, { error: "Provide a string messageId or set latest to true" });
       const notYours = cloudThreadRefusal(auth, m[2]);
       if (notYours) return json(res, 403, { error: notYours });
+      if (fork.sideChat) {
+        // A side chat opens while the conversation works, from its newest settled point, and in a chat with nothing said yet.
+        // Who opened it is known before anyone is told it exists, as for a new thread.
+        const sideChat = store.sideChatTask(bot.id, m[2], fork.branchLeafId, threadBusy(bot.id, m[2]), auth.kind === "session" ? (created) => threadStarters.set(created.threadId, actorKey(auth)) : undefined);
+        if (!sideChat) return json(res, 404, { error: "no such conversation" });
+        return json(res, 201, { bot: publicBot(store.bot(bot.id)!), task: wireTask(sideChat, store.bot(bot.id)!.modelSelection) } satisfies TaskResponse);
+      }
       if (threadBusy(bot.id, m[2])) return json(res, 409, FORK_BUSY);
       const side = fork.side === undefined ? null : sideConversations.get(fork.side, { botId: bot.id, threadId: m[2], actor: sideActor(auth, actorKey) });
       if (fork.side !== undefined && !side) return json(res, 404, userError("serverError.sideQuestion.ended"));
@@ -215,6 +222,7 @@ export function createTaskRoutes(deps: TaskRouteDeps): RouteHandler & { deleteTa
       }
       if (body.prepare === true && !deps.prepared?.allowed()) return json(res, 200, { prepared: null });
       if (body.select !== undefined && typeof body.select !== "boolean") return json(res, 400, { error: "select must be a boolean" });
+      if (body.sideChat !== undefined && body.sideChat !== true) return json(res, 400, { error: "sideChat must be true, or left out" });
       const bot = store.bot(m[1]);
       if (!bot) return json(res, 404, { error: "no such bot" });
       // Choosing where its file tools run takes the same authority as editing the bot's folder.
@@ -258,7 +266,12 @@ export function createTaskRoutes(deps: TaskRouteDeps): RouteHandler & { deleteTa
       const level = startsOn && start.approvalMode === "ask" ? "ask" : body.approvalMode;
       // Who opened it decides who may answer its cards on a shared workspace, and on a team who sees it at all.
       const task = store.createTask(bot.id, typeof body.title === "string" ? body.title : undefined, body.select !== false, body.projectId, undefined, level, startsOn, cwd,
-        (created) => { if (body.prepare === true) deps.prepared?.threads.add(bot.id, created.threadId); if (auth.kind === "session") threadStarters.set(created.threadId, actorKey(auth)); }, creationKey);
+        (created) => {
+          if (body.prepare === true) deps.prepared?.threads.add(bot.id, created.threadId);
+          // A side chat opened in a new chat nothing was said in yet: it sits beside no other thread, so it is beside itself.
+          if (body.sideChat === true) { created.sideOf = created.threadId; store.threadChangedInPlace(bot.id, created.threadId); }
+          if (auth.kind === "session") threadStarters.set(created.threadId, actorKey(auth));
+        }, creationKey);
       if (!task) return json(res, 500, { error: "couldn't create that task" });
       madeThread(bot.id, task.threadId);
       if (body.prepare === true) return json(res, 201, { prepared: task.threadId });

@@ -12869,5 +12869,10 @@
   "sideChat.title": "侧边聊天",
   "sideChat.tabs": "在此聊天旁打开的话题",
   "sideChat.closeTab": "关闭 {title}",
-  "subagent.openSide": "在此聊天旁打开 {title}"
+  "subagent.openSide": "在此聊天旁打开 {title}",
+  "composer.command.btwDesc": "在右侧打开侧边聊天(也可用 /side)",
+  "composer.command.btwSend": "打开侧边聊天",
+  "sideChat.dismiss": "关闭",
+  "sideChat.roomRefused": "侧边聊天会在机器人自己的聊天中打开。请打开该机器人并在那里输入 /side。",
+  "sideChat.phoneRefused": "侧边聊天会在聊天旁打开,需要更宽的窗口。请拉宽窗口,或用 /new 开始新话题。"
 }

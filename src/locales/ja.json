@@ -3202,8 +3202,8 @@
   "composer.command.setupDesc": "このボットに質問させて、自分で設定させます",
   "composer.command.burstDesc": "作業の多くの部分を同時に実行し、結果をまとめます",
   "composer.command.forkDesc": "最新のテキストメッセージから分岐",
-  "composer.command.btwDesc": "このチャットに追加せずに、ちょっとした質問をする",
-  "composer.command.btwSend": "横で質問する",
+  "composer.command.btwDesc": "右側にサイドチャットを開く(/side でも可)",
+  "composer.command.btwSend": "サイドチャットを開く",
   "sideQuestion.title": "ちょっとした質問",
   "sideQuestion.note": "このチャットには追加されません",
   "sideQuestion.empty": "このチャットに追加せずに質問できます。",
@@ -13351,5 +13351,8 @@
   "sideChat.title": "サイドチャット",
   "sideChat.tabs": "このチャットの横で開いているスレッド",
   "sideChat.closeTab": "{title} を閉じる",
-  "subagent.openSide": "{title} をこのチャットの横に開く"
+  "subagent.openSide": "{title} をこのチャットの横に開く",
+  "sideChat.dismiss": "閉じる",
+  "sideChat.roomRefused": "サイドチャットはボット自身のチャットで開きます。ボットを開いてそこで /side と入力してください。",
+  "sideChat.phoneRefused": "サイドチャットはチャットの横に開くため、もっと広いウィンドウが必要です。ウィンドウを広げるか、/new で新しいスレッドを始めてください。"
 }

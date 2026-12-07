@@ -6861,5 +6861,10 @@
   "sideChat.title": "Yan sohbet",
   "sideChat.tabs": "Bu sohbetin yanında açık başlıklar",
   "sideChat.closeTab": "{title} kapat",
-  "subagent.openSide": "{title} bu sohbetin yanında aç"
+  "subagent.openSide": "{title} bu sohbetin yanında aç",
+  "composer.command.btwDesc": "Sağda bir yan sohbet aç (/side da olur)",
+  "composer.command.btwSend": "Yan sohbeti aç",
+  "sideChat.dismiss": "Kapat",
+  "sideChat.roomRefused": "Yan sohbetler bir botun kendi sohbetinde açılır. Botu aç ve orada /side yaz.",
+  "sideChat.phoneRefused": "Yan sohbetler sohbetin yanında açılır, bu yüzden daha geniş bir pencere gerekir. Pencereyi genişlet ya da /new ile yeni bir başlık başlat."
 }

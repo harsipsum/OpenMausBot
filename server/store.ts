@@ -26,7 +26,8 @@ import { lastChangeRequestUrl } from "../shared/thread-link.ts";
 import { REMOVED_COMPUTER_DRIVER, type ComputerEngineMove } from "./computer-engine-removal.ts";
 import type { TeamSetupRequest, TeamSetupResult } from "../shared/team-setup.ts";
 import type { GroupGoalRunCardData } from "../shared/group-goal-run.ts";
-import { tagsEveryone } from "../shared/everyone-mention.ts"; import { resolveMentions } from "../shared/room-mentions.ts"; import { departmentMentions, taggableDepartments } from "../shared/department-mention.ts";
+import { resolveMentions } from "../shared/room-mentions.ts"; import { normalizeGroupDefaultResponder, pruneRoomHolds } from "./store-rooms.ts";
+export { normalizeGroupDefaultResponder, pruneRoomHolds, roomResponders } from "./store-rooms.ts";
 import type { HandedState } from "./delta-context.ts"; import { archivedOnResult } from "./host/finished-work.ts";
 import type { AgentPart, PartPair, RoomPart } from "./package-parts.ts";
 import type {
@@ -44,7 +45,7 @@ import { lastMessageId, messagesBefore, newestMessageId } from "./thread-history
 import { titleFromMessage, UNTITLED_TASK } from "./thread-title.ts";
 import { buildTask, newTaskIdentity, threadTitleFrom, unreadTargetTask, UNTITLED_THREAD, type NewThreadLevel } from "./task-record.ts";
 import { repairLegacyWorkThreads } from "./legacy-work-threads.ts";
-import { createBotFork, createGroupFork } from "./store-forks.ts";
+import { createBotFork, createGroupFork, createSideChat } from "./store-forks.ts";
 import { branchLeafFrom } from "../shared/conversation-branch.ts";
 import { createThreadBotIndex } from "./thread-bot-index.ts";
 import { afterNewLine } from "./room-thread-close.ts";
@@ -185,66 +186,6 @@ export const sectionKey = (section?: string | null): string => section?.trim() |
 
 export function mentionedBots<T extends { id?: string; name: string; hidden?: boolean }>(text: string, peers: T[], picked: readonly string[] = []): T[] {
   return resolveMentions(text, peers, picked).bots;
-}
-
-export function normalizeGroupDefaultResponder(
-  value: unknown,
-  memberIds: string[],
-  dm = false,
-): GroupDefaultResponder {
-  if (dm) return { kind: "mentions" };
-  if (value && typeof value === "object") {
-    const candidate = value as { kind?: unknown; botId?: unknown; fallbackBotId?: unknown };
-    if (candidate.kind === "everyone") return { kind: "everyone" };
-    if (candidate.kind === "mentions") return { kind: "mentions" };
-    if (candidate.kind === "auto") {
-      return typeof candidate.fallbackBotId === "string" && memberIds.includes(candidate.fallbackBotId)
-        ? { kind: "auto", fallbackBotId: candidate.fallbackBotId }
-        : { kind: "auto" };
-    }
-    if (
-      candidate.kind === "member" &&
-      typeof candidate.botId === "string" &&
-      memberIds.includes(candidate.botId)
-    ) {
-      return { kind: "member", botId: candidate.botId };
-    }
-  }
-  if (memberIds.length === 0) return { kind: "mentions" };
-  return { kind: "member", botId: memberIds[0] };
-}
-
-export function roomResponders<T extends { id: string; name: string; section?: string; hidden?: boolean }>(
-  text: string,
-  members: T[],
-  defaultResponder: GroupDefaultResponder,
-  picked: readonly string[] = [],
-): T[] {
-  const available = members.filter((member) => !member.hidden);
-  if (tagsEveryone(text, [...available, ...taggableDepartments(available)].map((one) => one.name))) return available;
-  const { bots, ambiguous } = resolveMentions(text, available, picked);
-  const named = bots.filter((bot) => !ambiguous.some((sharing) => sharing.includes(bot)));
-  const mentioned = [...new Set([...named, ...departmentMentions(text, available)])];
-  if (mentioned.length) return mentioned;
-  if (defaultResponder.kind === "everyone") return available;
-  if (defaultResponder.kind === "member") {
-    const lead = available.find((member) => member.id === defaultResponder.botId);
-    return lead ? [lead] : [];
-  }
-  if (defaultResponder.kind === "auto") {
-    const fallback = available.find((member) => member.id === defaultResponder.fallbackBotId) ?? available[0];
-    return fallback ? [fallback] : [];
-  }
-  return [];
-}
-
-export function pruneRoomHolds(group: Pick<GroupRecord, "memberIds" | "holds" | "heldMessages">): void {
-  for (const key of ["holds", "heldMessages"] as const) {
-    const map = group[key];
-    if (!map) continue;
-    const kept = Object.fromEntries(Object.entries(map).filter(([botId]) => group.memberIds.includes(botId)));
-    if (Object.keys(kept).length !== Object.keys(map).length) (group as Record<typeof key, unknown>)[key] = kept;
-  }
 }
 
 function taskCountsAsBotUnread(task: { unread?: boolean; routineRunId?: string; archivedAt?: number }): boolean {
@@ -2143,6 +2084,16 @@ export class Store {
       { mode: approvalModeFor(sourceView), alwaysAllow: sourceView.alwaysAllow ?? [] },
       (created) => this.commitBotChange(bot, "the forked thread", threadAdded(created), () => { bot.tasks = [created, ...(bot.tasks ?? [])]; }));
     if (task) this.emit({ type: "bot", botId });
+    return task;
+  }
+
+  /** `/side` and `/btw`: a thread of the bot's beside `sourceThreadId`; see createSideChat. */
+  sideChatTask(botId: string, sourceThreadId: string, branchLeafId: string | undefined, settledOnly: boolean, beforeShown?: (task: TaskRecord) => void): TaskRecord | null {
+    const bot = this.own(botId), source = this.taskByThread(botId, sourceThreadId), view = this.projectBotForTask(botId, sourceThreadId);
+    if (!bot || !source || !view) return null;
+    const task = createSideChat(bot, source, this.activePath(sourceThreadId, branchLeafId), settledOnly, { mode: approvalModeFor(view), alwaysAllow: view.alwaysAllow ?? [] },
+      (created) => { beforeShown?.(created); this.commitBotChange(bot, "the side chat", threadAdded(created), () => { bot.tasks = [created, ...(bot.tasks ?? [])]; }); });
+    this.emit({ type: "bot", botId });
     return task;
   }
 

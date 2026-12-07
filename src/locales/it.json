@@ -13213,8 +13213,8 @@
   "chat.handoffRefusedHint": "{name} è condiviso con persone diverse, quindi non è stato inviato nulla.",
   "chat.handoffRefusedHintDepartment": "{name} è in un altro reparto e la regola dei reparti del team non consente questo passaggio, quindi non è stato inviato nulla.",
   "chat.handoffRefusedHintRules": "Le regole del team impediscono a questo bot di passare il lavoro a {name}, quindi non è stato inviato nulla.",
-  "composer.command.btwDesc": "Fai una domanda a parte senza aggiungerla a questa chat",
-  "composer.command.btwSend": "Chiedi a parte",
+  "composer.command.btwDesc": "Apri una chat laterale a destra (anche /side)",
+  "composer.command.btwSend": "Apri chat laterale",
   "sideQuestion.title": "Domanda a parte",
   "sideQuestion.note": "Non aggiunta a questa chat",
   "sideQuestion.empty": "Chiedi qualcosa senza aggiungerlo a questa chat.",
@@ -13529,5 +13529,8 @@
   "sideChat.title": "Chat laterale",
   "sideChat.tabs": "Thread aperti accanto a questa chat",
   "sideChat.closeTab": "Chiudi {title}",
-  "subagent.openSide": "Apri {title} accanto a questa chat"
+  "subagent.openSide": "Apri {title} accanto a questa chat",
+  "sideChat.dismiss": "Chiudi",
+  "sideChat.roomRefused": "Le chat laterali si aprono nella chat di un bot. Apri il bot e scrivi /side lì.",
+  "sideChat.phoneRefused": "Le chat laterali si aprono accanto alla chat, quindi serve una finestra più larga. Allargala, oppure inizia un nuovo thread con /new."
 }

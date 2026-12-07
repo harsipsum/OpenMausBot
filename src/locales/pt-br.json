@@ -3101,8 +3101,8 @@
   "composer.command.setupDesc": "Pedir a este bot que entreviste você e se configure sozinho",
   "composer.command.burstDesc": "Executar muitas partes de um trabalho ao mesmo tempo e juntar os resultados",
   "composer.command.forkDesc": "Criar uma bifurcação a partir da mensagem de texto mais recente",
-  "composer.command.btwDesc": "Fazer uma pergunta à parte sem adicioná-la a este chat",
-  "composer.command.btwSend": "Perguntar à parte",
+  "composer.command.btwDesc": "Abrir um chat paralelo à direita (também /side)",
+  "composer.command.btwSend": "Abrir chat paralelo",
   "sideQuestion.title": "Pergunta à parte",
   "sideQuestion.note": "Não aparece neste chat",
   "sideQuestion.empty": "Faça uma pergunta sem adicioná-la a este chat.",
@@ -13613,5 +13613,8 @@
   "sideChat.title": "Chat paralelo",
   "sideChat.tabs": "Conversas abertas ao lado deste chat",
   "sideChat.closeTab": "Fechar {title}",
-  "subagent.openSide": "Abrir {title} ao lado deste chat"
+  "subagent.openSide": "Abrir {title} ao lado deste chat",
+  "sideChat.dismiss": "Dispensar",
+  "sideChat.roomRefused": "Chats paralelos abrem no chat do próprio bot. Abra o bot e digite /side lá.",
+  "sideChat.phoneRefused": "Chats paralelos abrem ao lado do chat, então precisam de uma janela mais larga. Aumente a janela ou comece uma nova conversa com /new."
 }

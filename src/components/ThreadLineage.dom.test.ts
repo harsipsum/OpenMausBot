@@ -14,7 +14,7 @@ vi.mock("@/state/api", () => ({ api }));
 
 import { ThreadParentDivider, ThreadParentLink, threadParent } from "./ThreadLineage";
 import { SidePanelTabs, useSideTabViews } from "./SidePanelTabs";
-import { closeSideTab, currentSideChat, rememberSideTab, resetSideChat, sideChatUnused } from "@/state/side-chat";
+import { closeSideTab, currentSideChat, openSideChat, rememberSideTab, resetSideChat, sideChatUnused } from "@/state/side-chat";
 
 const bots = [
   { id: "mochi", name: "Mochi", threadId: "main", tasks: [
@@ -142,6 +142,18 @@ describe("side panel tabs", () => {
     expect(store.dispatch).toHaveBeenLastCalledWith({ type: "closeForkPanel" });
     expect(api).toHaveBeenCalledTimes(1);
     expect(currentSideChat().tabs).toEqual([]);
+  });
+
+  it("opens a blank thread as the side chat in a new chat nothing was sent in, and forks a real one", async () => {
+    api.mockResolvedValueOnce({ task: { threadId: "blank" } } as never);
+    expect(await openSideChat({ botId: "mochi", text: "", dispatch: store.dispatch })).toBe(true);
+    expect(api).toHaveBeenLastCalledWith("/api/bots/mochi/tasks", { method: "POST", body: JSON.stringify({ select: false, sideChat: true }) });
+    expect(store.dispatch).toHaveBeenLastCalledWith({ type: "openForkPanel", kind: "bot", ownerId: "mochi", threadId: "blank", focusComposer: true });
+    api.mockResolvedValueOnce({ task: { threadId: "forked" } } as never);
+    expect(await openSideChat({ botId: "mochi", threadId: "plan", text: "what changed?", dispatch: store.dispatch })).toBe(true);
+    expect(api).toHaveBeenLastCalledWith("/api/bots/mochi/tasks/plan/forks", { method: "POST", body: JSON.stringify({ latest: true, sideChat: true }) });
+    expect(store.dispatch).toHaveBeenLastCalledWith({ type: "send", botId: "mochi", text: "what changed?", threadId: "forked" });
+    expect(currentSideChat().tabs.map((tab) => tab.threadId)).toEqual(["blank", "forked"]);
   });
 
   it("calls a side chat unused only while nobody wrote in it", () => {

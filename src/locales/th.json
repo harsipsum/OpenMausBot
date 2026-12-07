@@ -12888,5 +12888,10 @@
   "sideChat.title": "แชทข้าง",
   "sideChat.tabs": "เธรดที่เปิดข้างแชทนี้",
   "sideChat.closeTab": "ปิด {title}",
-  "subagent.openSide": "เปิด {title} ข้างแชทนี้"
+  "subagent.openSide": "เปิด {title} ข้างแชทนี้",
+  "composer.command.btwDesc": "เปิดแชทข้างทางขวา (หรือ /side)",
+  "composer.command.btwSend": "เปิดแชทข้าง",
+  "sideChat.dismiss": "ปิด",
+  "sideChat.roomRefused": "แชทข้างจะเปิดในแชทของบอทเอง เปิดบอทแล้วพิมพ์ /side ที่นั่น",
+  "sideChat.phoneRefused": "แชทข้างจะเปิดข้างแชท จึงต้องใช้หน้าต่างที่กว้างขึ้น ขยายหน้าต่าง หรือเริ่มเธรดใหม่ด้วย /new"
 }

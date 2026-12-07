@@ -8061,5 +8061,10 @@
   "sideChat.title": "Czat boczny",
   "sideChat.tabs": "Wątki otwarte obok tego czatu",
   "sideChat.closeTab": "Zamknij {title}",
-  "subagent.openSide": "Otwórz {title} obok tego czatu"
+  "subagent.openSide": "Otwórz {title} obok tego czatu",
+  "composer.command.btwDesc": "Otwórz czat boczny po prawej (także /side)",
+  "composer.command.btwSend": "Otwórz czat boczny",
+  "sideChat.dismiss": "Zamknij",
+  "sideChat.roomRefused": "Czaty boczne otwierają się we własnym czacie bota. Otwórz bota i wpisz tam /side.",
+  "sideChat.phoneRefused": "Czaty boczne otwierają się obok czatu, więc potrzebują szerszego okna. Poszerz je albo zacznij nowy wątek przez /new."
 }

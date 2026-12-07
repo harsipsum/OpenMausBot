@@ -3,14 +3,14 @@ import { expect, it } from "vitest";
 
 import en from "./en.json";
 
-// The side panel, subagent and lineage words are short and sit on every chat, so each pack carries its own instead of
-// falling back to English, keeps the English placeholders, and a count reads right at any number.
-const KEYS = Object.keys(en).filter((key) => /^(sideChat|lineage|subagent)\./.test(key));
+// The side chat and subagent words are short and sit on every chat, so each pack carries its own instead of falling back
+// to English, keeps the English placeholders, and a count reads right at any number.
+const KEYS = Object.keys(en).filter((key) => /^(sideChat|lineage|subagent)\./.test(key) || key.startsWith("composer.command.btw"));
 const PACKS = readdirSync(__dirname).filter((name) => /^[a-z-]+\.json$/.test(name) && name !== "en.json" && name !== "source-hashes.json");
 const holes = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort().join();
 
-it("translates every side panel, subagent and lineage string in every pack, with the same placeholders", () => {
-  expect(KEYS.length).toBeGreaterThan(12);
+it("translates every side chat and subagent string in every pack, with the same placeholders", () => {
+  expect(KEYS.length).toBeGreaterThan(25);
   for (const name of PACKS) {
     const pack = JSON.parse(readFileSync(`${__dirname}/${name}`, "utf8")) as Record<string, string>;
     for (const key of KEYS) {

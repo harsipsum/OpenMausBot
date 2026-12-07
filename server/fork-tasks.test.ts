@@ -176,3 +176,39 @@ it("removes copied history when registering the fork fails", async () => {
   expect(readMessage(importedThreadId, anchor.id)).toBeNull();
   expect(store.taskByThread(bot.id, importedThreadId)).toBeUndefined();
 });
+
+it("opens a side chat beside a working conversation from before the message it is answering, in words or files only", async () => {
+  const store = await freshStore();
+  const bot = store.createBot();
+  const source = bot.threadId;
+  store.appendMessage(source, { role: "user", kind: "text", text: "First question" });
+  const answer = store.appendMessage(source, { role: "bot", kind: "text", text: "First answer" });
+  // The person's newest message, being answered now, then a message steered into that turn.
+  store.appendMessage(source, { role: "user", kind: "text", text: "Second question" });
+  store.appendMessage(source, { role: "user", kind: "text", text: "Also check the logs", steered: true });
+  const side = store.sideChatTask(bot.id, source, undefined, true)!;
+  expect(side).toMatchObject({ sideOf: source, origin: { threadId: source, messageId: answer.id } });
+  expect(store.activePath(side.threadId).map((message) => message.text).slice(-2)).toEqual(["First question", "First answer"]);
+  expect(store.activePath(side.threadId).some((message) => message.text === "Second question")).toBe(false);
+
+  // A message of files only is still the one being answered.
+  const files = store.createBot();
+  store.appendMessage(files.threadId, { role: "user", kind: "text", text: "Read this" });
+  const read = store.appendMessage(files.threadId, { role: "bot", kind: "text", text: "Done" });
+  store.appendMessage(files.threadId, { role: "user", kind: "text", text: "", attachments: [{ name: "a.png", path: "/a.png", mime: "image/png", size: 1 }] } as never);
+  expect(store.sideChatTask(files.id, files.threadId, undefined, true)?.origin).toEqual({ threadId: files.threadId, messageId: read.id });
+});
+
+it("opens an empty side chat with the conversation's place to work, and tells who opened it before anyone sees it", async () => {
+  const store = await freshStore();
+  const bot = store.createBot();
+  const blank = store.createTask(bot.id, "Blank", false)!;
+  store.patchTask(bot.id, blank.threadId, { surface: "vm", surfaceSource: "user" });
+  const seen: string[] = [];
+  const off = store.onChange(() => seen.push("emit"));
+  const side = store.sideChatTask(bot.id, blank.threadId, undefined, false, () => seen.push("opened"))!;
+  off();
+  expect(side.origin).toBeUndefined();
+  expect(side).toMatchObject({ sideOf: blank.threadId, surface: "vm", surfaceSource: "user" });
+  expect(seen[0]).toBe("opened");
+});

@@ -8115,5 +8115,10 @@
   "sideChat.title": "Боковой чат",
   "sideChat.tabs": "Ветки, открытые рядом с этим чатом",
   "sideChat.closeTab": "Закрыть {title}",
-  "subagent.openSide": "Открыть {title} рядом с этим чатом"
+  "subagent.openSide": "Открыть {title} рядом с этим чатом",
+  "composer.command.btwDesc": "Открыть боковой чат справа (также /side)",
+  "composer.command.btwSend": "Открыть боковой чат",
+  "sideChat.dismiss": "Закрыть",
+  "sideChat.roomRefused": "Боковые чаты открываются в собственном чате бота. Открой бота и набери там /side.",
+  "sideChat.phoneRefused": "Боковые чаты открываются рядом с чатом, поэтому нужно окно пошире. Расширь его или начни новую ветку через /new."
 }

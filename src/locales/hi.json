@@ -4647,5 +4647,10 @@
   "sideChat.title": "साइड चैट",
   "sideChat.tabs": "इस चैट के पास खुले थ्रेड",
   "sideChat.closeTab": "{title} बंद करें",
-  "subagent.openSide": "{title} को इस चैट के पास खोलें"
+  "subagent.openSide": "{title} को इस चैट के पास खोलें",
+  "composer.command.btwDesc": "दाईं ओर साइड चैट खोलें (/side भी)",
+  "composer.command.btwSend": "साइड चैट खोलें",
+  "sideChat.dismiss": "हटाएँ",
+  "sideChat.roomRefused": "साइड चैट किसी बॉट की अपनी चैट में खुलती है। बॉट खोलें और वहाँ /side लिखें।",
+  "sideChat.phoneRefused": "साइड चैट इस चैट के पास खुलती है, इसलिए चौड़ी विंडो चाहिए। विंडो चौड़ी करें, या /new से नया थ्रेड शुरू करें।"
 }

@@ -13092,8 +13092,8 @@
   "chat.goals.empty": "這個對話中沒有目標。",
   "chat.activity.stepsOne": "1 個步驟",
   "chat.activity.stepsMany": "{count} 個步驟",
-  "composer.command.btwDesc": "提出一個順帶的問題，且不加入這個聊天",
-  "composer.command.btwSend": "順帶一問",
+  "composer.command.btwDesc": "在右側開啟側邊聊天(也可用 /side)",
+  "composer.command.btwSend": "開啟側邊聊天",
   "sideQuestion.title": "順帶一問",
   "sideQuestion.note": "不會加入這個聊天",
   "sideQuestion.empty": "問點什麼，但不加入這個聊天。",
@@ -13590,5 +13590,8 @@
   "sideChat.title": "側邊聊天",
   "sideChat.tabs": "在此聊天旁開啟的討論串",
   "sideChat.closeTab": "關閉 {title}",
-  "subagent.openSide": "在此聊天旁開啟 {title}"
+  "subagent.openSide": "在此聊天旁開啟 {title}",
+  "sideChat.dismiss": "關閉",
+  "sideChat.roomRefused": "側邊聊天會在機器人自己的聊天中開啟。請開啟該機器人並在那裡輸入 /side。",
+  "sideChat.phoneRefused": "側邊聊天會在聊天旁開啟,需要更寬的視窗。請拉寬視窗,或用 /new 開始新討論串。"
 }

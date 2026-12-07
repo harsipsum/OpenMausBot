@@ -3287,8 +3287,8 @@
   "composer.command.setupDesc": "Have this bot interview you and set itself up",
   "composer.command.burstDesc": "Run many parts of a job at once, then merge the results",
   "composer.command.forkDesc": "Fork from the latest text message",
-  "composer.command.btwDesc": "Ask a side question without adding it to this chat",
-  "composer.command.btwSend": "Ask on the side",
+  "composer.command.btwDesc": "Open a side chat on the right (also /side)",
+  "composer.command.btwSend": "Open side chat",
   "sideQuestion.title": "Side question",
   "sideQuestion.note": "Not added to this chat",
   "sideQuestion.empty": "Ask something without adding it to this chat.",
@@ -13613,5 +13613,8 @@
   "sideChat.title": "Side chat",
   "sideChat.tabs": "Threads open beside this chat",
   "sideChat.closeTab": "Close {title}",
-  "subagent.openSide": "Open {title} beside this chat"
+  "subagent.openSide": "Open {title} beside this chat",
+  "sideChat.dismiss": "Dismiss",
+  "sideChat.roomRefused": "Side chats open in a bot’s own chat. Open the bot and type /side there.",
+  "sideChat.phoneRefused": "Side chats open beside the chat, so they need a wider window. Widen it, or start a new thread with /new."
 }
