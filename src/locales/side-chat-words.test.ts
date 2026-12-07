@@ -5,7 +5,7 @@ import en from "./en.json";
 
 // The side chat and subagent words are short and sit on every chat, so each pack carries its own instead of falling back
 // to English, keeps the English placeholders, and a count reads right at any number.
-const KEYS = Object.keys(en).filter((key) => /^(sideChat|lineage|subagent)\./.test(key) || /^composer\.command\.btw/.test(key));
+const KEYS = Object.keys(en).filter((key) => /^(sideChat|lineage|subagent)\./.test(key) || key.startsWith("composer.command.btw"));
 const PACKS = readdirSync(__dirname).filter((name) => /^[a-z-]+\.json$/.test(name) && name !== "en.json" && name !== "source-hashes.json");
 const holes = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort().join();
 

@@ -7,7 +7,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const store = vi.hoisted(() => ({ state: {} as Record<string, unknown>, dispatch: vi.fn() }));
-const api = vi.hoisted(() => vi.fn(async () => ({})));
+const api = vi.hoisted(() => vi.fn(async (_path: string, _init?: { method?: string }) => ({})));
 vi.mock("@/state/store", () => ({ useStore: () => store, currentTaskBot: (bot: object) => bot }));
 vi.mock("@/state/api", () => ({ api }));
 vi.mock("@/lib/default-bot", () => ({ useViewerEmail: () => null }));
@@ -28,7 +28,7 @@ const show = (threadId: string, messages: unknown[] = []) => {
   store.state = { forkPanel: { kind: "bot", ownerId: "mochi", threadId, messages, loadId: "l", loading: false }, bots: [bot], groups: [], config: {} };
   flushSync(() => root.render(createElement(ForkPanel)));
 };
-const deleted = () => api.mock.calls.filter(([, init]) => (init as { method?: string } | undefined)?.method === "DELETE").map(([path]) => path);
+const deleted = () => api.mock.calls.filter(([, init]) => init?.method === "DELETE").map(([path]) => path);
 
 beforeEach(() => {
   resetSideChat();
