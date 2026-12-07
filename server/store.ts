@@ -2179,6 +2179,17 @@ export class Store {
     return task;
   }
 
+  /** start_thread context "clean": set once when the thread is made, so every turn it runs stays clean. */
+  setTaskCleanContext(botId: string, threadId: string): TaskRecord | null {
+    const bot = this.own(botId);
+    const task = this.taskByThread(botId, threadId);
+    if (!bot || !task) return null;
+    if (task.contextMode === "clean") return task;
+    this.commitBotChange(bot, "the clean subagent", threadChanged(task), () => { task.contextMode = "clean"; });
+    this.emit({ type: "bot", botId });
+    return task;
+  }
+
   setTaskOpenedBy(botId: string, threadId: string, openedBy: TaskOpenedBy): TaskRecord | null {
     const bot = this.own(botId);
     const task = this.taskByThread(botId, threadId);

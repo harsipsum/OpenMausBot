@@ -283,6 +283,7 @@ const TOOL_DEFINITIONS = [
           description: "Optional: ids (and effort) exactly as list_models gives them. Default: this conversation's model.",
         },
         report_back: { type: "boolean", description: "True: its result resumes you here; end your turn. Not in a room." },
+        context: { type: "string", enum: ["self", "clean"], description: "clean: a fresh subagent that sees only the message, not your memory, instructions or history. Default self: you." },
       },
       required: ["title", "message"],
     },

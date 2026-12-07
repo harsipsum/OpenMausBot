@@ -29,8 +29,8 @@ const bots = [
     { threadId: "kai-main", title: "Main", createdAt: 1 },
     { threadId: "asked", title: "Book a table", createdAt: 1, openedBy: { botId: "mochi", name: "Mochi", at: 1, threadId: "plan" } },
   ] },
-];
-const task = (botId: string, threadId: string) => bots.find((bot) => bot.id === botId)!.tasks.find((one) => one.threadId === threadId) as never;
+] as never[];
+const task = (botId: string, threadId: string) => (bots as Array<{ id: string; tasks: Array<{ threadId: string }> }>).find((bot) => bot.id === botId)!.tasks.find((one) => one.threadId === threadId) as never;
 
 describe("Subagent of", () => {
   let root: Root;
