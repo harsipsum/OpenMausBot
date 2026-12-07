@@ -56,7 +56,7 @@ export function SidePanelTabs({ tabs, shown, onShow, onClose }: {
               <span dir="auto" className="truncate">{tab.title}</span>
             </button>
             <button type="button" aria-label={t("sideChat.closeTab", { title: tab.title })} title={t("sideChat.closeTab", { title: tab.title })} onClick={() => onClose(tab)}
-              className={cn("ms-0.5 me-1 rounded p-0.5 text-ink-tertiary hover:text-ink focus-visible:opacity-100", active ? "opacity-100" : "opacity-0 group-hover/tab:opacity-100")}>
+              className={cn("ms-0.5 me-1 rounded p-0.5 text-ink-tertiary hover:text-ink", active ? "opacity-100" : "opacity-0 group-hover/tab:opacity-100 group-focus-within/tab:opacity-100 touch:opacity-100")}>
               <X size={12} aria-hidden="true" />
             </button>
           </div>
