@@ -112,9 +112,9 @@ const BUDGET_BASELINE: Record<string, number> = {
   "voice+non-chief": 56482,
   "shared+non-chief": 57746,
   "shared+voice+non-chief": 58747,
-  "skills+non-chief": 57904,
+  "skills+non-chief": 59139,
   "skills+voice+non-chief": 60234,
-  "skills+shared+non-chief": 60169,
+  "skills+shared+non-chief": 61404,
   "skills+shared+voice+non-chief": 62499,
   "skills+shared+voice+cloud-home": 70346,
   "skills+shared+voice+non-chief+cloud-home": 62255,
@@ -422,7 +422,7 @@ describe("agents proxy tools/list golden", () => {
     const names = (name: string) => toolsOf(wires[name]!).map((tool) => tool.name);
     expect(names("default+no-computer-pick")).toEqual(names("default").filter((tool) => tool !== "select_computer"));
     for (const name of ["default", "non-chief"]) {
-      expect(names(`${name}+room`), name).toEqual(names(name).filter((tool) => !["select_computer", "wait_until", "list_waits", "cancel_wait", "check_back", "burst", "rename_thread", "set_main_thread", "chat_folders"].includes(tool)));
+      expect(names(`${name}+room`), name).toEqual(names(name).filter((tool) => !["select_computer", "wait_until", "list_waits", "cancel_wait", "check_back", "burst", "rename_thread", "set_main_thread", "chat_folders", "handoff"].includes(tool)));
     }
     for (const [name, profile] of Object.entries(PROFILES)) {
       expect(names(name).includes("select_computer"), name).toBe(profile.env.OMB_COMPUTER_SELECTION === "1");
