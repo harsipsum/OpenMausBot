@@ -19,6 +19,7 @@ import { useThreadTurnStart } from "./room-feed/thread-turn-start";
 import { useRoomWorkStatuses } from "./room-feed/use-room-work";
 import { FEED_MIN_WIDTH } from "./room-feed/feed-fit";
 import { PANEL_MIN_WIDTH, readPanelWidth, useComputerPanelResize } from "./computer-panel-resize";
+import { ThreadParentLink } from "./ThreadLineage";
 
 const PANEL_WIDTH_KEY = "omb-thread-panel-width";
 const PANEL_DEFAULT_WIDTH = 440;
@@ -134,7 +135,7 @@ export function ForkPanel({ full = false }: { full?: boolean }) {
           {!fork && group && groupTask ? <ThreadPanelHeading group={group} task={groupTask} messages={panel.messages} working={Boolean(openedGroup?.working || openedGroup?.busyBotId)} work={work} onClose={close}
             roomShown={!inPlace && roomShown} /> : <div className="min-w-0 flex-1">
             <h2 dir="auto" title={sideTitle ?? task?.title} className="truncate text-[15px] font-semibold leading-5 text-ink">{fork || botTask ? sideTitle ?? task?.title ?? label : label}</h2>
-            <p dir="auto" className="truncate text-[12px] leading-4 text-ink-secondary">{group ? groupDisplayName(group) : bot?.name}</p>
+            <p dir="auto" className="truncate text-[12px] leading-4 text-ink-secondary">{group ? groupDisplayName(group) : bot && botTask ? <ThreadParentLink botId={bot.id} threadId={botTask.threadId} fallback={bot.name} /> : bot?.name}</p>
           </div>}
           {!inPlace && <button type="button" aria-label={fork ? t("chat.closeForkPanel") : t("room.thread.close")} title={fork ? t("chat.closeForkPanel") : t("room.thread.close")}
             className="ui-icon-button shrink-0" onClick={close}><X size={16} aria-hidden="true" /></button>}

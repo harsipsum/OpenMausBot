@@ -1,4 +1,6 @@
 import { Bot as BotIcon, MessagesSquare, Sparkles } from "lucide-react";
+import type { ReactNode } from "react";
+import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { useShowThreads } from "@/lib/thread-preferences";
@@ -49,19 +51,43 @@ const LABEL: Record<ThreadParent["kind"], LocaleKey> = {
   side: "lineage.sideChatOf", subagent: "lineage.subagentOf", clean: "lineage.cleanSubagentOf", handoff: "lineage.handoffFrom",
 };
 
+function useThreadParent(botId: string, threadId: string): ThreadParent | null {
+  const parent = useStoreSelector((state) => {
+    const task = state.bots.find((one) => one.id === botId)?.tasks?.find((one) => one.threadId === threadId);
+    return threadParent(state.bots, botId, task) ?? { kind: null };
+  }, sameFields);
+  return parent.kind ? parent as ThreadParent : null;
+}
+
+const iconOf = (kind: ThreadParent["kind"]) => kind === "side" ? MessagesSquare : kind === "clean" ? Sparkles : BotIcon;
+
+/** In a child thread's header, always in reach however far the chat scrolls: the parent's name, a link back to it.
+ * `fallback` shows where the thread has no parent. */
+export function ThreadParentLink({ botId, threadId, fallback, className }: { botId: string; threadId: string; fallback?: ReactNode; className?: string }) {
+  const store = useStoreRef();
+  const showThreads = useShowThreads();
+  const found = useThreadParent(botId, threadId);
+  if (!found) return fallback ?? null;
+  const Icon = iconOf(found.kind);
+  return (
+    <button type="button" data-thread-parent-head={found.threadId} title={t("lineage.openParent", { title: found.title })}
+      aria-label={`${t(LABEL[found.kind])} ${found.title}`}
+      onClick={() => openThread(store.dispatch, { botId: found.botId, threadId: found.threadId }, store.state(), showThreads)}
+      className={cn("flex min-w-0 items-center gap-1 rounded text-[12px] leading-4 text-ink-secondary transition-colors duration-150 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent motion-reduce:transition-none", className)}>
+      <Icon size={12} aria-hidden="true" className="shrink-0" />
+      <span dir="auto" className="truncate">{found.title}</span>
+    </button>
+  );
+}
+
 /** The top of a child thread: "Subagent of <parent> on <machine>", a link back to the parent (T3's divider). */
 export function ThreadParentDivider({ botId, threadId }: { botId: string; threadId: string }) {
   const store = useStoreRef();
   const showThreads = useShowThreads();
-  const parent = useStoreSelector((state) => {
-    const task = state.bots.find((one) => one.id === botId)?.tasks?.find((one) => one.threadId === threadId);
-    const found = threadParent(state.bots, botId, task);
-    return found ?? { kind: null };
-  }, sameFields);
-  if (!parent.kind) return null;
-  const found = parent as ThreadParent;
+  const found = useThreadParent(botId, threadId);
+  if (!found) return null;
   const detail = found.machine ? t("lineage.onMachine", { title: found.title, machine: found.machine }) : found.title;
-  const Icon = found.kind === "side" ? MessagesSquare : found.kind === "clean" ? Sparkles : BotIcon;
+  const Icon = iconOf(found.kind);
   return (
     <div data-thread-parent={found.kind} className="mx-auto flex w-full max-w-[760px] items-center gap-3 px-4 pb-1 pt-2 text-[12px] leading-4">
       <span aria-hidden="true" className="h-px flex-1 bg-hairline" />

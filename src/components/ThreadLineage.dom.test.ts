@@ -12,7 +12,7 @@ vi.mock("@/state/thread-navigation", () => ({ openThread }));
 vi.mock("@/lib/thread-preferences", () => ({ useShowThreads: () => false }));
 vi.mock("@/state/api", () => ({ api }));
 
-import { ThreadParentDivider, threadParent } from "./ThreadLineage";
+import { ThreadParentDivider, ThreadParentLink, threadParent } from "./ThreadLineage";
 import { SidePanelTabs, useSideTabViews } from "./SidePanelTabs";
 import { closeSideTab, currentSideChat, openSideChat, rememberSideTab, resetSideChat, sideChatUnused } from "@/state/side-chat";
 
@@ -74,6 +74,17 @@ describe("Subagent of", () => {
     expect(container.textContent).toBe("Side chat of·Release plan");
     flushSync(() => root.render(createElement(ThreadParentDivider, { botId: "mochi", threadId: "plan" })));
     expect(container.textContent).toBe("");
+  });
+
+  it("keeps a compact link to the parent in the header, and the fallback where there is none", () => {
+    flushSync(() => root.render(createElement(ThreadParentLink, { botId: "mochi", threadId: "job", fallback: "Mochi" })));
+    const head = container.querySelector<HTMLButtonElement>("[data-thread-parent-head]")!;
+    expect(head.textContent).toBe("Release plan");
+    expect(head.getAttribute("aria-label")).toBe("Subagent of Release plan");
+    flushSync(() => head.click());
+    expect(openThread).toHaveBeenCalledWith(store.dispatch, { botId: "mochi", threadId: "plan" }, expect.anything(), false);
+    flushSync(() => root.render(createElement(ThreadParentLink, { botId: "mochi", threadId: "plan", fallback: "Mochi" })));
+    expect(container.textContent).toBe("Mochi");
   });
 
   it("is the link back to the parent", () => {
