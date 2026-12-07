@@ -16,6 +16,15 @@ describe("locateQuote", () => {
     expect(performance.now() - started).toBeLessThan(500);
   });
 
+  it("matches a word drawn whole whose source has marks inside it", () => {
+    const source = "It was un**believ**able, said `snake`_case.\n";
+    expect(anchorIn(source, "unbelievable", "It was ", ", said")?.anchor).toMatchObject({ startLine: 1, start: 7, end: 23 });
+    expect(anchorIn(source, "un**believ**able", "", "")?.anchor).toMatchObject({ start: 7, end: 23 });
+    const found = locateQuote(source, "was unbelievable, said snake_case", "", "");
+    expect(source.slice(found!.start, found!.end)).toBe("was un**believ**able, said `snake`_case");
+    expect(locateQuote("**Buy** now", "Buy now", "", "")).toMatchObject({ start: 2, end: 11 });
+  });
+
   it("finds a copy that overlaps another, by where the selection was", () => {
     expect(locateQuote("a a a", "a a", "a ", "", 2)).toMatchObject({ start: 2, end: 5 });
   });

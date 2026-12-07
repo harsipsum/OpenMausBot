@@ -124,6 +124,21 @@ function sharedStart(a: string, b: string): number {
   return n;
 }
 
+/** Emphasis or code marks inside a word, as in un**believ**able, which a page draws as one word. */
+const INNER_MARKS = /(?<=[\p{L}\p{N}])[*_~`]+(?=[\p{L}\p{N}])/gu;
+
+/** `text` without its marks inside words, and where each of its characters sits in `text`. */
+function withoutInnerMarks(text: string): { text: string; at: number[] } {
+  const at: number[] = [];
+  let last = 0;
+  for (const mark of text.matchAll(INNER_MARKS)) {
+    for (let index = last; index < mark.index; index += 1) at.push(index);
+    last = mark.index + mark[0].length;
+  }
+  for (let index = last; index < text.length; index += 1) at.push(index);
+  return { text: at.map((index) => text[index]).join(""), at };
+}
+
 export interface QuoteMatch {
   start: number;
   end: number;
@@ -139,7 +154,9 @@ export function locateQuote(source: string, quote: string, before: string, after
   const wantAfter = letters(after);
   let best: { start: number; end: number; score: number; distance: number } | null = null;
   let ambiguous = false;
-  for (const { start, end } of quoteSpans(source, quote, true)) {
+  const plain = withoutInnerMarks(source);
+  for (const span of quoteSpans(plain.text, quote.replace(INNER_MARKS, ""), true)) {
+    const start = plain.at[span.start]!, end = plain.at[span.end - 1]! + 1;
     const score = sharedEnd(letters(source.slice(Math.max(0, start - 4 * FILE_COMMENT_LIMITS.context), start)), wantBefore)
       + sharedStart(letters(source.slice(end, end + 4 * FILE_COMMENT_LIMITS.context)), wantAfter);
     const distance = Math.abs(start - near);
