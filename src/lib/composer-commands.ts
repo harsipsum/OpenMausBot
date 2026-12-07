@@ -50,9 +50,10 @@ export function goalTextFromComposer(text: string): string | null {
 
 export const SIDE_QUESTION_ALIASES = ["side", "byb"] as const;
 
-/** The first message after `/side`, `/btw` (or `/byb`), "" for the bare command; null when the text is not one. */
+/** The first message after `/side`, `/btw` (or `/byb`), "" for the bare command; null when the text is not one. A space
+ * typed before the command still counts. */
 export function sideQuestionFromComposer(text: string): string | null {
-  const match = /^\/(?:side|btw|byb)(?:\s+([\s\S]*))?$/i.exec(text);
+  const match = /^\s*\/(?:side|btw|byb)(?:\s+([\s\S]*))?$/i.exec(text);
   return match ? (match[1] ?? "").trim() : null;
 }
 

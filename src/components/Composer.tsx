@@ -243,7 +243,7 @@ export function Composer({
   const composerLayout = useComposerLayout(), { recording, ready: micReady, speechError, dismissSpeechError, toggle: toggleMic, stop: stopDictation } = useComposerDictation({ draftId, text, onText: editText });
   const fork = useComposerFork({ ownerId: forkOwnerId, kind: group ? "group" : "bot", threadId,
     branchLeafId: group ? undefined : bot?.activeLeafId ?? undefined, draftId, text, editText, stopDictation });
-  const side = useComposerSideQuestion({ target: !group && bot ? { botId: bot.id, ...(threadId && !isNewChatThread(threadId) ? { threadId } : {}) } : undefined, phone: singleRow, text, editText, stopDictation, focusComposer: () => inputRef.current?.focus() });
+  const side = useComposerSideQuestion({ target: !group && bot ? { botId: bot.id, ...(threadId && !isNewChatThread(threadId) ? { threadId, ...(bot.activeLeafId ? { branchLeafId: bot.activeLeafId } : {}) } : {}) } : undefined, phone: singleRow, text, editText, stopDictation, focusComposer: () => inputRef.current?.focus() });
   const micShown = !locked && !busy && micReady;
   const [caret, setCaret] = useState(0);
   const shellRef = useRef<HTMLDivElement>(null); const composerFocus = useComposerFocusHandlers(threadId);
@@ -846,7 +846,7 @@ export function Composer({
           onKeyDown={(e) => {
             // An input method's confirming Enter and arrows pick its own candidates, not a mention or command.
             if (imeComposing(e.nativeEvent) || suggestion.onKeyDown(e)) return;
-            const submitsFork = ((fork.command && commandCandidates[highlight]?.id === "fork") || (side.command && commandCandidates[highlight]?.id === "btw")) && sendsMessage(e.nativeEvent, sendKey);
+            const submitsFork = ((fork.command && commandCandidates[highlight]?.id === "fork") || side.command) && sendsMessage(e.nativeEvent, sendKey);
             const submitsThreadCommand = Boolean(threadCommand) && commandCandidates[highlight]?.id === threadCommand && sendsMessage(e.nativeEvent, sendKey);
             if (commandPickerOpen && !submitsFork && !submitsThreadCommand) {
               if (e.key === "ArrowDown" || e.key === "ArrowUp") {

@@ -9,6 +9,8 @@ export interface SideQuestionTarget {
   botId: string;
   /** Absent in a new chat nothing was sent in yet: the side chat starts blank. */
   threadId?: string;
+  /** The branch on screen, so the side chat starts from what the person sees. */
+  branchLeafId?: string;
 }
 
 export interface SideQuestionState extends SideQuestionTarget {

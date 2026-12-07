@@ -156,7 +156,8 @@ describe("burst", () => {
     expect(sideQuestionFromComposer("/BYB  two\nlines ")).toBe("two\nlines");
     expect(sideQuestionFromComposer("/btw")).toBe("");
     expect(sideQuestionFromComposer("/btw   ")).toBe("");
-    for (const text of ["/btwx hi", "hi /btw there", " /btw hi", "/by hi", "/fork"]) expect(sideQuestionFromComposer(text)).toBeNull();
+    expect(sideQuestionFromComposer("  /btw hi")).toBe("hi");
+    for (const text of ["/btwx hi", "hi /btw there", "/by hi", "/fork"]) expect(sideQuestionFromComposer(text)).toBeNull();
   });
 
   it("finds /btw by its alias in the / menu", () => {
