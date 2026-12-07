@@ -37,6 +37,20 @@ describe("bot patch queue", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
+  it("is busy for a bot only while one of its edits waits or saves", async () => {
+    const saving = deferredBot();
+    const queue = createBotPatchQueue({ send: () => saving.promise, reconcile: async () => bot(), onAuthoritative: vi.fn(), onError: vi.fn() });
+    expect(queue.busy("bot-1")).toBe(false);
+    queue.enqueue("bot-1", { name: "Renamed" }, bot());
+    expect(queue.busy("bot-1"), "waiting out its pause").toBe(true);
+    const flushed = queue.flush("bot-1");
+    expect(queue.busy("bot-1"), "saving").toBe(true);
+    saving.resolve(bot({ name: "Renamed" }));
+    await flushed;
+    expect(queue.busy("bot-1")).toBe(false);
+    expect(queue.busy("bot-2")).toBe(false);
+  });
+
   it("starts approval, model and connector grant changes immediately instead of debouncing execution settings", async () => {
     const send = vi.fn(async () => bot());
     const queue = createBotPatchQueue({

@@ -2342,11 +2342,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             return sendArrived(panel?.kind === "bot" && panel.ownerId === action.botId && panel.threadId === threadId
               ? panel.messages : stateRef.current.bots.find((bot) => bot.id === action.botId && bot.threadId === threadId)?.messages, sendId);
           };
-          void waitForExecutionSettings(botBeforeSend ? [botBeforeSend] : [], threadId)
-            .then(() => sendReconciled(() => api(`/api/bots/${action.botId}/messages`, {
+          const settingsSaved = !botPatchQueue.busy(action.botId) && !(threadId && taskWrites.has(threadId)) && ![...taskWrites.values()].some((write) => write.updatesDefault && write.botId === action.botId), post = () => sendReconciled(() => api(`/api/bots/${action.botId}/messages`, {
                 method: "POST",
                 body: JSON.stringify({ text: action.text, replyToId: action.replyToId, threadId, sendId, ...(action.dataContext ? { dataContext: action.dataContext } : {}), ...(action.pointed?.length ? { pointed: action.pointed } : {}), ...(action.openPage ? { openPage: action.openPage } : {}), ...(action.mode === "goal" ? { mode: "goal" } : {}), ...(action.followUp ? { followUp: action.followUp } : {}), ...(action.mentions?.length ? { mentions: action.mentions } : {}) }),
-              }), arrived))
+              }), arrived);
+          void (settingsSaved ? post() : waitForExecutionSettings(botBeforeSend ? [botBeforeSend] : [], threadId).then(post))
             .then((sent) => {
               if (!("body" in sent)) return;
               const body = sent.body;

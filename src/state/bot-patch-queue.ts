@@ -114,6 +114,8 @@ export interface BotPatchQueueOptions {
 export interface BotPatchQueue {
   enqueue: (botId: string, patch: BotUpdatePatch, fallback: BotAnnouncement) => void;
   flush: (botId: string) => Promise<BotAnnouncement | null>;
+  /** An edit of this bot is waiting or being saved: `flush` would have something to wait for. */
+  busy: (botId: string) => boolean;
   /** Sends every edit still waiting out its pause now: the page is going away. */
   flushAll: () => void;
   overlayFor: (botId: string) => BotStatePatch;
@@ -280,6 +282,8 @@ export function createBotPatchQueue(options: BotPatchQueueOptions): BotPatchQueu
       settleIfIdle(entry);
       return idle;
     },
+
+    busy: (botId) => entries.has(botId),
 
     flushAll() {
       for (const entry of entries.values()) {
