@@ -369,5 +369,5 @@ export const CLEAN_SUBAGENT_PERSONA = "You are a clean subagent in OpenMausBot. 
  * people and team context stay out, so the message is its whole context. */
 export const CLEAN_SUBAGENT_PARTS: ReadonlySet<string> = new Set([
   "files", "shell", "computer", "team-computer", "plan", "cloud-home", "composio", "mcp", "to-connect", "browser", "data", "email",
-  "coordination", "credential", "just-do-it", "tool-cues", "webhook",
+  "credential", "just-do-it", "tool-cues", "webhook",
 ]);

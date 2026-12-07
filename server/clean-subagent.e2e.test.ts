@@ -61,7 +61,7 @@ it("opens a clean subagent that loads only its message, and a self thread that i
     return value;
   };
   try {
-    const { bot } = await control(["new-bot", "--name", "Clean fixture"]);
+    const { bot } = await control(["new-bot", "--name", "Clean fixture"]) as { bot: { id: string; activeTaskId: string } };
     expect((await api("PATCH", `/api/bots/${bot.id}/profile`, { soul: SOUL })).status).toBe(200);
     await control(["send", "--bot", bot.id, "--text", "Split this up."]);
     const parentTurn = await launched();
@@ -82,6 +82,11 @@ it("opens a clean subagent that loads only its message, and a self thread that i
     const tasks = tasksOf((await api("GET", "/api/bots?messages=0")).body, bot.id) as Array<{ threadId: string; title: string; contextMode?: string; openedBy?: { threadId?: string } }>;
     const clean = tasks.find((task) => task.title === "Count words")!;
     expect(clean).toMatchObject({ contextMode: "clean", openedBy: { threadId: parentThread } });
+    // The parent chat row that opened it is a spawn of the parent turn, so the chat can group a turn's children.
+    const parentRows = (await api("GET", `/api/threads/${parentThread}/messages?limit=100`)).body.messages as Array<{ spawn?: true; turnId?: string; threadRef?: { threadId: string } }>;
+    const opened = parentRows.find((row) => row.threadRef?.threadId === clean.threadId)!;
+    expect(opened.spawn).toBe(true);
+    expect(opened.turnId).toBeTruthy();
 
     // From inside the clean thread, memory is refused in words the model reads.
     await withServer(cleanTurn.mcpConfig.mcpServers.agents!, async (ask) => {
@@ -91,6 +96,9 @@ it("opens a clean subagent that loads only its message, and a self thread that i
       const nested = await call(ask, "start_thread", { title: "Nested", message: "x" });
       expect(nested.result?.isError).toBe(true);
       expect(textOf(nested)).toContain("can't open threads");
+      const handed = await call(ask, "coordinate_bots", { bot_ids: [bot.id], message: "Help me." });
+      expect(handed.result?.isError).toBe(true);
+      expect(textOf(handed)).toContain("hand out work");
     });
 
     // The self thread carries the bot's soul and names its opener too.
