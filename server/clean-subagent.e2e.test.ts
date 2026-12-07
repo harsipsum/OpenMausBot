@@ -68,13 +68,19 @@ it("opens a clean subagent that loads only its message, and a self thread that i
     expect(parentTurn.systemPrompt).toContain("SOULMARK-7731");
     const parentThread = bot.activeTaskId as string;
 
-    // The clean one: refused values first, then opened.
+    // The clean one: refused values first, then opened. It always reports back, and only on the bot itself.
+    const { bot: other } = await control(["new-bot", "--name", "Other fixture"]) as { bot: { id: string } };
     await withServer(parentTurn.mcpConfig.mcpServers.agents!, async (ask) => {
       const odd = await call(ask, "start_thread", { title: "Odd", message: "x", context: "fresh" });
       expect(odd.result?.isError).toBe(true);
+      const cross = await call(ask, "start_thread", { title: "Elsewhere", message: "x", context: "clean", bot_id: other.id });
+      expect(cross.result?.isError).toBe(true);
+      expect(textOf(cross)).toContain("on yourself only");
       const clean = await call(ask, "start_thread", { title: "Count words", message: "CLEANJOB count the words in hello world.", context: "clean" });
       expect(clean.result?.isError, textOf(clean)).toBeFalsy();
+      expect(textOf(clean)).toContain("resumes you automatically");
     });
+    // Its very first turn is already clean: the flag is on the thread before that turn is queued.
     const cleanTurn = await launched();
     expect(cleanTurn.systemPrompt).not.toContain("SOULMARK-7731");
     expect(cleanTurn.systemPrompt.length).toBeLessThan(parentTurn.systemPrompt.length);

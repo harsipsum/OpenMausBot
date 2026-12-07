@@ -26,8 +26,9 @@ export type CoordinateBotsCall = {
   answers?: string;
   /** Files that travel with the work, already in the attachment store (server/host/handoff-files.ts). */
   files?: readonly PassedFile[];
-  /** start_thread's report_back: the one target is the sender's own new thread, run on this model. */
-  ownThread?: { modelSelection?: ModelSelection; approvalMode?: NewThreadLevel };
+  /** start_thread's report_back: the one target is the sender's own new thread, run on this model; "clean" is set on
+   * the thread before its first turn is queued, so no turn of it ever loads the bot. */
+  ownThread?: { modelSelection?: ModelSelection; approvalMode?: NewThreadLevel; contextMode?: "clean" };
   /** coordinate_bots thread "new": the thread it opens is this one hand-off's, so it closes once the result is back. */
   oneShot?: true;
   /** post_to_thread: one message into this existing thread; wake starts a run there, else it waits for the next one. */
