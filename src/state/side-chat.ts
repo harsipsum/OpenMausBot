@@ -17,6 +17,8 @@ export interface SideChatState {
   opening?: string;
   /** Why the last side chat did not open. */
   error?: string;
+  /** The composer draft and its revision the error belongs to: typing, or another chat, puts it away. */
+  errorScope?: string;
 }
 
 let current: SideChatState = { tabs: [] };
@@ -43,13 +45,13 @@ export function rememberSideTab(tab: SideTab): void {
 }
 
 export function dismissSideChatError(): void {
-  if (current.error) set({ ...current, error: undefined });
+  if (current.error) set({ ...current, error: undefined, errorScope: undefined });
 }
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** Opens a side chat beside `threadId` and, when the command carried text, sends it there once. */
-export async function openSideChat({ botId, threadId, branchLeafId, text, dispatch }: {
+export async function openSideChat({ botId, threadId, branchLeafId, text, dispatch, scope }: {
   botId: string;
   /** Absent in a new chat nothing was sent in yet: the side chat is a blank thread of the bot's. */
   threadId?: string;
@@ -57,9 +59,11 @@ export async function openSideChat({ botId, threadId, branchLeafId, text, dispat
   branchLeafId?: string;
   text: string;
   dispatch: (action: Action) => void;
+  /** Whose error a failure is (see errorScope). */
+  scope?: string;
 }): Promise<boolean> {
   if (current.opening) return false;
-  set({ ...current, opening: threadId ?? botId, error: undefined });
+  set({ ...current, opening: threadId ?? botId, error: undefined, errorScope: undefined });
   try {
     const result = threadId
       ? await api<{ bot?: BotAnnouncement; task: { threadId: string } }>(`/api/bots/${botId}/tasks/${threadId}/forks`, {
@@ -75,14 +79,14 @@ export async function openSideChat({ botId, threadId, branchLeafId, text, dispat
     if (said) dispatch({ type: "send", botId, text: said, threadId: tab.threadId });
     return true;
   } catch (error) {
-    set({ ...current, opening: undefined, error: errorText(error) });
+    set({ ...current, opening: undefined, error: errorText(error), errorScope: scope });
     return false;
   }
 }
 
 /** Refuses a side chat where there is no single bot to hold it. */
-export function refuseSideChat(message: string): void {
-  set({ ...current, error: message });
+export function refuseSideChat(message: string, scope?: string): void {
+  set({ ...current, error: message, errorScope: scope });
 }
 
 /** True when nobody wrote in this side chat: no message after the history it was opened with. */
