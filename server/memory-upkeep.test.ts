@@ -189,6 +189,14 @@ describe("tidy plan", () => {
     expect(next[1]).toBe("- 2026-09-25 · from tidy-up · Prefers short replies");
   });
 
+  it("adds a remainder after the lines under a struck multi-line entry, never between them", () => {
+    const text = ["- 2026-09-01 · Deploys with:", "  ```", "  make ship", "  ```", "- 2026-09-02 · Likes tea", "- 2026-09-03 · Has a dog", "- 2026-09-04 · Drives a Honda", "- 2026-09-10 · Deploys with make release"].join("\n");
+    const pairs = parseContradictions('{"pairs":[{"a":0,"b":4,"keep":"b","remainder":"Deploys need a green build"}]}', 5);
+    expect(applyTidy(text, planTidy(text, TODAY, pairs), TODAY).text.split("\n").slice(0, 5)).toEqual([
+      "- 2026-09-01 · ~~Deploys with:~~ · superseded 2026-09-25", "  ```", "  make ship", "  ```", "- 2026-09-25 · from tidy-up · Deploys need a green build",
+    ]);
+  });
+
   it("ignores malformed or out-of-range contradiction answers", () => {
     expect(parseContradictions("nope", 3)).toEqual([]);
     expect(parseContradictions('{"pairs":[{"a":0,"b":0,"keep":"a"},{"a":0,"b":9,"keep":"a"},{"a":1,"b":2,"keep":"x"},{"a":2,"b":1,"keep":"b"},{"a":1,"b":2,"keep":"a"}]}', 3)).toEqual([
@@ -630,6 +638,48 @@ describe("the upkeep loop", () => {
     const rows = readMemoryJournal(BOT.id, 10);
     expect(rows.filter((row) => row.actor === "upkeep" && row.via === "tidy").map((row) => row.path)).toEqual(["MEMORY.md", "memory/archive.md"]);
     expect(rows[0]!.path).toBe("MEMORY.md");
+  });
+
+  const FILLER = Array.from({ length: 7 }, (_, n) => `- 2026-08-1${n} · Visited museum ${n} · moved 2026-09-02`);
+
+  it("tidies the archive: strikes an archived entry a newer one contradicts, never a MEMORY.md entry, and skips it unchanged", async () => {
+    ensureWorkspace(BOT.id);
+    writeMemoryFile(BOT.id, "- 2026-09-20 · Office is in Mumbai\n- 2026-09-21 · Plays chess\n");
+    writeMemoryTopic(BOT.id, "archive.md", [
+      "- 2026-08-01 · Office is in Pune · moved 2026-09-01",
+      "- 2026-08-02 · Has a cat · moved 2026-09-01",
+      "- 2026-08-03 · Has a dog now · moved 2026-09-02",
+      "- 2026-08-04 · Exams in July · until 2026-07-31 · expired 2026-08-01",
+      ...FILLER,
+      "",
+    ].join("\n"));
+    // archive candidates: Pune[0], cat[1], dog[2], the filler[3-9]; then MEMORY.md: Mumbai[10], chess[11]
+    answers.push('{"pairs":[{"a":0,"b":10,"keep":"b"},{"a":1,"b":2,"keep":"b"},{"a":10,"b":11,"keep":"a"}]}');
+    const report = await upkeep().tidy(BOT.id);
+    expect(prompts.at(-1)).toContain("[10] (2026-09-20) Office is in Mumbai");
+    expect(prompts.at(-1)).not.toContain("Exams in July");
+    expect(report).toMatchObject({ superseded: 2, contradictionsChecked: true });
+    expect(readMemoryTopic(BOT.id, "archive.md")).toBe([
+      "- 2026-08-01 · ~~Office is in Pune~~ · superseded 2026-09-25",
+      "- 2026-08-02 · ~~Has a cat~~ · superseded 2026-09-25",
+      "- 2026-08-03 · Has a dog now · moved 2026-09-02",
+      "- 2026-08-04 · Exams in July · until 2026-07-31 · expired 2026-08-01",
+      ...FILLER,
+      "",
+    ].join("\n"));
+    expect(memory()).toBe("- 2026-09-20 · Office is in Mumbai\n- 2026-09-21 · Plays chess\n");
+    const asked = prompts.length;
+    await upkeep().tidy(BOT.id);
+    expect(prompts.slice(asked).some((prompt) => prompt.includes("Has a dog now"))).toBe(false);
+  });
+
+  it("checks the archive apart from the topic files' four slots, and reports it apart", async () => {
+    ensureWorkspace(BOT.id);
+    writeMemoryFile(BOT.id, "- 2026-09-20 · Office is in Mumbai\n");
+    for (const name of ["a", "b", "c", "d"]) writeMemoryTopic(BOT.id, `${name}.md`, `- 2026-09-01 · ${name} one\n- 2026-09-02 · ${name} two\n`);
+    writeMemoryTopic(BOT.id, "archive.md", "- 2026-08-01 · Office is in Pune · moved 2026-09-01\n");
+    const report = await upkeep().tidy(BOT.id);
+    expect(report).toMatchObject({ topicChecks: 4, topicsDeferred: 0, archiveChecks: 1, archiveDeferred: 0 });
   });
 
   it("files a finished work log out of MEMORY.md, undoable from Changes, and keeps the person's rules", async () => {

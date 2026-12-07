@@ -13,6 +13,7 @@ import { isForgotten } from "./profile-learned.ts";
 import { applyMoves, MAX_MOVES, organizeCandidates, organizePrompt, parseMoves } from "./memory-organize.ts";
 import { recordMemoryChange } from "./memory-journal.ts";
 import { applyTidy, contradictionCandidates, contradictionPrompt, parseContradictions, planChanges, planTidy, type Contradiction } from "./memory-tidy.ts";
+import { NO_ARCHIVE_CHECK, tidyArchiveOnce, type SavedArchiveTidy } from "./memory-tidy-archive.ts";
 import type { SideJobTextOptions } from "./side-jobs.ts";
 import { appendMemoryArchive, ARCHIVE_TOPIC, ensureWorkspace, listMemoryTopics, memoryDate, memoryEntry, memoryTopicIndex, readMemoryText, updateMemory, workspaceDir, writeMemoryFile, writeMemoryTopic } from "./workspace.ts";
 
@@ -90,6 +91,9 @@ export interface TidyReport {
   contradictionsChecked: boolean;
   topicChecks?: number;
   topicsDeferred?: number;
+  /** The archive's contradiction check, apart from the topic files' budget. */
+  archiveChecks?: number;
+  archiveDeferred?: number;
   note?: string;
 }
 
@@ -118,6 +122,9 @@ interface UpkeepState {
     lastCapture?: CaptureReport;
     core?: string[];
     topicCursor?: string;
+    archiveCursors?: SavedArchiveTidy["archiveCursors"];
+    archiveChecks?: SavedArchiveTidy["archiveChecks"];
+    archiveSweeps?: SavedArchiveTidy["archiveSweeps"];
     lastDream?: DreamReport;
     lastModel?: MemoryModelRun;
     /** The last time a dream's model call answered: the next dream reads the chats after it. */
@@ -697,12 +704,13 @@ export function createMemoryUpkeep(deps: UpkeepDeps): MemoryUpkeep {
       });
       recordMemoryChange(botId, { path: "MEMORY.md", actor: "upkeep", via: "tidy", before, after: readRaw(botId, "MEMORY.md") });
     }
-    let topicExpired = 0;
-    let topicDuplicates = 0;
-    let topicSuperseded = 0;
-    let topicDeferred = 0;
-    let topicChecks = 0;
-    let topicsDeferred = 0;
+    const archive = engine?.generateText ? await tidyArchiveOnce(botId, loaded().bots[botId], {
+      today, memory: () => readRaw(botId, "MEMORY.md") ?? "", timeoutMs: MODEL_TIMEOUT_MS, locked: async (write) => writing(botId, write),
+      ask: (prompt, remaining) => ask(botId, engine, prompt, remaining), stopped: () => cancelled(started) || !upkeepEnabled(deps.bot(botId)),
+    }) : { report: NO_ARCHIVE_CHECK, saved: {} };
+    if (archive.report.stopped) return stopped;
+    if (archive.report.answered) [contradictionsChecked, note] = [true, note?.startsWith("Contradictions are checked from") ? undefined : note];
+    let [topicExpired, topicDuplicates, topicSuperseded, topicDeferred, topicChecks, topicsDeferred] = [0, 0, 0, 0, 0, 0];
     let topicCursor = loaded().bots[botId]?.topicCursor;
     const deadline = Date.now() + MODEL_TIMEOUT_MS;
     const topics = listMemoryTopics(botId).filter(topic => topic.name !== ARCHIVE_TOPIC).sort((a, b) => a.name.localeCompare(b.name));
@@ -750,15 +758,16 @@ export function createMemoryUpkeep(deps: UpkeepDeps): MemoryUpkeep {
       at,
       expired: plan.expired.length + topicExpired,
       duplicates: plan.duplicates.length + topicDuplicates,
-      superseded: plan.superseded.length + topicSuperseded,
-      deferred: plan.deferred + topicDeferred,
+      superseded: plan.superseded.length + topicSuperseded + archive.report.superseded,
+      deferred: plan.deferred + topicDeferred + archive.report.deferred,
       ...(organized ? { organized } : {}),
       contradictionsChecked,
       topicChecks,
       topicsDeferred,
+      ...(archive.report.checks || archive.report.deferredChecks ? { archiveChecks: archive.report.checks, archiveDeferred: archive.report.deferredChecks } : {}),
       ...(note ? { note } : {}),
     };
-    record(botId, { lastTidy: report, topicCursor });
+    record(botId, { lastTidy: report, topicCursor, ...archive.saved });
     if (report.expired || report.duplicates || report.superseded || organized) log(`memory upkeep: tidied ${bot?.name ?? botId} — ${report.expired} expired, ${report.duplicates} duplicate(s), ${report.superseded} contradicted`);
     return report;
   }

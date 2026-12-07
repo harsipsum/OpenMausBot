@@ -2,7 +2,7 @@ import { factIdentity, isExpired, parseMemoryEntries, type MemoryEntryLine } fro
 
 export const CONTRADICTION_SHARE = 0.2;
 export const TIDY_MARKER = "You are the TIDY step of a memory system";
-const PROMPT_ENTRIES = 200;
+export const PROMPT_ENTRIES = 200;
 
 export interface Contradiction {
   a: number;
@@ -82,8 +82,9 @@ export function applyTidy(text: string, plan: TidyPlan, today: string): { text: 
     for (let index = entry.line; index < entry.end; index += 1) drop.add(index);
   }
   for (const { loser, remainder } of plan.superseded) {
-    const struck = `${loser.prefix}~~${loser.body}~~ · superseded ${today}`;
-    lines[loser.line] = remainder ? `${struck}\n- ${today} · from tidy-up · ${remainder}` : struck;
+    lines[loser.line] = `${loser.prefix}~~${loser.body}~~ · superseded ${today}`;
+    // After the lines under the struck entry, or they would read as part of the new one.
+    if (remainder) lines[loser.end - 1] = `${lines[loser.end - 1]}\n- ${today} · from tidy-up · ${remainder}`;
   }
   const archived = plan.expired.map((e) => [`${e.raw} · expired ${today}`, ...lines.slice(e.line + 1, e.end)].join("\n"));
   return { text: lines.filter((_, index) => !drop.has(index)).join("\n"), archived };

@@ -443,7 +443,7 @@ export interface ArchiveFile {
   read: () => string | null;
 }
 
-/** The archive files that recall ranking and supersede read, oldest first. */
+/** The archive files that recall ranking, supersede and the tidy-up read, oldest first. */
 export function archiveFiles(botId: string): ArchiveFile[] {
   try {
     const path = join(workspaceDir(botId), "memory", ARCHIVE_TOPIC);

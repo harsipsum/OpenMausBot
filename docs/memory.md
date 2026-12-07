@@ -247,6 +247,13 @@ off. It keeps the notes in shape without the bot having to decide to:
   pass in core memory, and none in a core file of fewer than five. Topic files
   may reconcile one pair even with two entries; writes recheck for concurrent edits. The archive is written before
   the file it came from, so undoing the newest change never loses a line.
+  The tidy-up also checks `memory/archive.md`, apart from the four topic checks:
+  120 live archived entries at a time against the newest 80 `MEMORY.md`
+  entries, one model call per tidy-up. It strikes only archived entries, never
+  one in `MEMORY.md`, and keeps its place until it reaches the archive's end. It
+  skips an archive and `MEMORY.md` it already checked unchanged, so a bot that
+  saves notes every day makes this one call a day until the sweep ends. Archived
+  entries in different windows are not compared with each other.
 - **A heavy bot.** When the person's own text a bot loads every turn (memory,
   its instructions, About me, rules for every bot, a department's shared
   context) passes 24 KB, and at least 8 KB of it is memory, the bot's
