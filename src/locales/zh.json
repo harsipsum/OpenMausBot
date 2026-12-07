@@ -12859,5 +12859,11 @@
   "subagent.state.needsYou": "需要你",
   "subagent.state.done": "完成",
   "subagent.state.failed": "失败",
-  "subagent.state.offline": "离线"
+  "subagent.state.offline": "离线",
+  "lineage.sideChatOf": "侧边聊天来自",
+  "lineage.subagentOf": "子代理来自",
+  "lineage.cleanSubagentOf": "干净子代理来自",
+  "lineage.handoffFrom": "交接自",
+  "lineage.onMachine": "{machine} 上的 {title}",
+  "lineage.openParent": "打开 {title}"
 }

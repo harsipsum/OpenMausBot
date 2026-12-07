@@ -7360,5 +7360,11 @@
   "subagent.state.needsYou": "Te necesita",
   "subagent.state.done": "Listo",
   "subagent.state.failed": "Con error",
-  "subagent.state.offline": "Sin conexión"
+  "subagent.state.offline": "Sin conexión",
+  "lineage.sideChatOf": "Chat lateral de",
+  "lineage.subagentOf": "Subagente de",
+  "lineage.cleanSubagentOf": "Subagente limpio de",
+  "lineage.handoffFrom": "Encargo de",
+  "lineage.onMachine": "{title} en {machine}",
+  "lineage.openParent": "Abrir {title}"
 }

@@ -8575,5 +8575,11 @@
   "subagent.state.needsYou": "확인 필요",
   "subagent.state.done": "완료",
   "subagent.state.failed": "실패",
-  "subagent.state.offline": "오프라인"
+  "subagent.state.offline": "오프라인",
+  "lineage.sideChatOf": "사이드 채팅 원본:",
+  "lineage.subagentOf": "하위 에이전트 원본:",
+  "lineage.cleanSubagentOf": "깨끗한 하위 에이전트 원본:",
+  "lineage.handoffFrom": "인계한 곳:",
+  "lineage.onMachine": "{machine}의 {title}",
+  "lineage.openParent": "{title} 열기"
 }

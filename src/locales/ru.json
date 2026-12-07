@@ -8105,5 +8105,11 @@
   "subagent.state.needsYou": "Нужен ты",
   "subagent.state.done": "Готово",
   "subagent.state.failed": "Ошибка",
-  "subagent.state.offline": "Офлайн"
+  "subagent.state.offline": "Офлайн",
+  "lineage.sideChatOf": "Боковой чат для",
+  "lineage.subagentOf": "Субагент для",
+  "lineage.cleanSubagentOf": "Чистый субагент для",
+  "lineage.handoffFrom": "Передано от",
+  "lineage.onMachine": "{title} на {machine}",
+  "lineage.openParent": "Открыть {title}"
 }

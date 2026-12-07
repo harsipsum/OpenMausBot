@@ -13603,5 +13603,11 @@
   "subagent.state.needsYou": "Needs you",
   "subagent.state.done": "Done",
   "subagent.state.failed": "Failed",
-  "subagent.state.offline": "Offline"
+  "subagent.state.offline": "Offline",
+  "lineage.sideChatOf": "Side chat of",
+  "lineage.subagentOf": "Subagent of",
+  "lineage.cleanSubagentOf": "Clean subagent of",
+  "lineage.handoffFrom": "Hand-off from",
+  "lineage.onMachine": "{title} on {machine}",
+  "lineage.openParent": "Open {title}"
 }

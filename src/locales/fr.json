@@ -4779,5 +4779,11 @@
   "subagent.state.needsYou": "A besoin de toi",
   "subagent.state.done": "Terminé",
   "subagent.state.failed": "Échec",
-  "subagent.state.offline": "Hors ligne"
+  "subagent.state.offline": "Hors ligne",
+  "lineage.sideChatOf": "Discussion annexe de",
+  "lineage.subagentOf": "Sous-agent de",
+  "lineage.cleanSubagentOf": "Sous-agent vierge de",
+  "lineage.handoffFrom": "Passage de relais de",
+  "lineage.onMachine": "{title} sur {machine}",
+  "lineage.openParent": "Ouvrir {title}"
 }

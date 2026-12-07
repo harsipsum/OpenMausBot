@@ -5051,5 +5051,11 @@
   "subagent.state.needsYou": "Потрібен ти",
   "subagent.state.done": "Готово",
   "subagent.state.failed": "Не вдалося",
-  "subagent.state.offline": "Офлайн"
+  "subagent.state.offline": "Офлайн",
+  "lineage.sideChatOf": "Бічний чат для",
+  "lineage.subagentOf": "Субагент для",
+  "lineage.cleanSubagentOf": "Чистий субагент для",
+  "lineage.handoffFrom": "Передано від",
+  "lineage.onMachine": "{title} на {machine}",
+  "lineage.openParent": "Відкрити {title}"
 }

@@ -13171,5 +13171,11 @@
   "subagent.state.needsYou": "Perlu kamu",
   "subagent.state.done": "Selesai",
   "subagent.state.failed": "Gagal",
-  "subagent.state.offline": "Offline"
+  "subagent.state.offline": "Offline",
+  "lineage.sideChatOf": "Obrolan samping dari",
+  "lineage.subagentOf": "Subagen dari",
+  "lineage.cleanSubagentOf": "Subagen bersih dari",
+  "lineage.handoffFrom": "Serah terima dari",
+  "lineage.onMachine": "{title} di {machine}",
+  "lineage.openParent": "Buka {title}"
 }

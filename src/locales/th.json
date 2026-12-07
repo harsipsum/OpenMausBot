@@ -12878,5 +12878,11 @@
   "subagent.state.needsYou": "ต้องการคุณ",
   "subagent.state.done": "เสร็จแล้ว",
   "subagent.state.failed": "ล้มเหลว",
-  "subagent.state.offline": "ออฟไลน์"
+  "subagent.state.offline": "ออฟไลน์",
+  "lineage.sideChatOf": "แชทข้างของ",
+  "lineage.subagentOf": "เอเจนต์ย่อยของ",
+  "lineage.cleanSubagentOf": "เอเจนต์ย่อยแบบสะอาดของ",
+  "lineage.handoffFrom": "ส่งต่อจาก",
+  "lineage.onMachine": "{title} บน {machine}",
+  "lineage.openParent": "เปิด {title}"
 }

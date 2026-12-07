@@ -3,13 +3,13 @@ import { expect, it } from "vitest";
 
 import en from "./en.json";
 
-// The subagent words are short and sit on every chat, so each pack carries its own instead of falling back to English,
+// The subagent and lineage words are short and sit on every chat, so each pack carries its own instead of falling back to English,
 // keeps the English placeholders, and a count reads right at any number.
-const KEYS = Object.keys(en).filter((key) => key.startsWith("subagent."));
+const KEYS = Object.keys(en).filter((key) => /^(subagent|lineage)\./.test(key));
 const PACKS = readdirSync(__dirname).filter((name) => /^[a-z-]+\.json$/.test(name) && name !== "en.json" && name !== "source-hashes.json");
 const holes = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort().join();
 
-it("translates every subagent string in every pack, with the same placeholders", () => {
+it("translates every subagent and lineage string in every pack, with the same placeholders", () => {
   expect(KEYS.length).toBeGreaterThan(12);
   for (const name of PACKS) {
     const pack = JSON.parse(readFileSync(`${__dirname}/${name}`, "utf8")) as Record<string, string>;

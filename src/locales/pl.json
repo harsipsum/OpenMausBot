@@ -8051,5 +8051,11 @@
   "subagent.state.needsYou": "Potrzebuje ciebie",
   "subagent.state.done": "Gotowe",
   "subagent.state.failed": "Nieudane",
-  "subagent.state.offline": "Offline"
+  "subagent.state.offline": "Offline",
+  "lineage.sideChatOf": "Czat boczny dla",
+  "lineage.subagentOf": "Subagent dla",
+  "lineage.cleanSubagentOf": "Czysty subagent dla",
+  "lineage.handoffFrom": "Przekazanie od",
+  "lineage.onMachine": "{title} na {machine}",
+  "lineage.openParent": "Otwórz {title}"
 }

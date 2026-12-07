@@ -6851,5 +6851,11 @@
   "subagent.state.needsYou": "Sana ihtiyaç var",
   "subagent.state.done": "Bitti",
   "subagent.state.failed": "Başarısız",
-  "subagent.state.offline": "Çevrimdışı"
+  "subagent.state.offline": "Çevrimdışı",
+  "lineage.sideChatOf": "Yan sohbeti:",
+  "lineage.subagentOf": "Alt ajanı:",
+  "lineage.cleanSubagentOf": "Temiz alt ajanı:",
+  "lineage.handoffFrom": "Devreden:",
+  "lineage.onMachine": "{machine} üzerinde {title}",
+  "lineage.openParent": "{title} aç"
 }

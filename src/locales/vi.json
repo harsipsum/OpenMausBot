@@ -7031,5 +7031,11 @@
   "subagent.state.needsYou": "Cần bạn",
   "subagent.state.done": "Xong",
   "subagent.state.failed": "Thất bại",
-  "subagent.state.offline": "Ngoại tuyến"
+  "subagent.state.offline": "Ngoại tuyến",
+  "lineage.sideChatOf": "Trò chuyện phụ của",
+  "lineage.subagentOf": "Tác tử con của",
+  "lineage.cleanSubagentOf": "Tác tử con sạch của",
+  "lineage.handoffFrom": "Bàn giao từ",
+  "lineage.onMachine": "{title} trên {machine}",
+  "lineage.openParent": "Mở {title}"
 }

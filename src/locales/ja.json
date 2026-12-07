@@ -13341,5 +13341,11 @@
   "subagent.state.needsYou": "対応が必要",
   "subagent.state.done": "完了",
   "subagent.state.failed": "失敗",
-  "subagent.state.offline": "オフライン"
+  "subagent.state.offline": "オフライン",
+  "lineage.sideChatOf": "サイドチャットの元:",
+  "lineage.subagentOf": "サブエージェントの元:",
+  "lineage.cleanSubagentOf": "クリーンなサブエージェントの元:",
+  "lineage.handoffFrom": "引き継ぎ元:",
+  "lineage.onMachine": "{machine} 上の {title}",
+  "lineage.openParent": "{title} を開く"
 }

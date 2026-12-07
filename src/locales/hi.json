@@ -4637,5 +4637,11 @@
   "subagent.state.needsYou": "आपकी ज़रूरत है",
   "subagent.state.done": "पूरा",
   "subagent.state.failed": "विफल",
-  "subagent.state.offline": "ऑफ़लाइन"
+  "subagent.state.offline": "ऑफ़लाइन",
+  "lineage.sideChatOf": "इसकी साइड चैट:",
+  "lineage.subagentOf": "इसका सबएजेंट:",
+  "lineage.cleanSubagentOf": "इसका साफ़ सबएजेंट:",
+  "lineage.handoffFrom": "इससे सौंपा गया:",
+  "lineage.onMachine": "{machine} पर {title}",
+  "lineage.openParent": "{title} खोलें"
 }

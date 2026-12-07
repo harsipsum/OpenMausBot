@@ -2490,5 +2490,11 @@
   "subagent.state.needsYou": "به تو نیاز دارد",
   "subagent.state.done": "انجام شد",
   "subagent.state.failed": "ناموفق",
-  "subagent.state.offline": "آفلاین"
+  "subagent.state.offline": "آفلاین",
+  "lineage.sideChatOf": "گفت‌وگوی کناریِ",
+  "lineage.subagentOf": "زیرعاملِ",
+  "lineage.cleanSubagentOf": "زیرعامل پاکِ",
+  "lineage.handoffFrom": "واگذارشده از",
+  "lineage.onMachine": "{title} روی {machine}",
+  "lineage.openParent": "باز کردن {title}"
 }

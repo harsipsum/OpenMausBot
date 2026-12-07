@@ -1,0 +1,96 @@
+// @vitest-environment happy-dom
+import { createContext, createElement } from "react";
+import { flushSync } from "react-dom";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const store = vi.hoisted(() => ({ state: {} as Record<string, unknown>, dispatch: vi.fn() }));
+const openThread = vi.hoisted(() => vi.fn());
+const api = vi.hoisted(() => vi.fn(async () => ({})));
+vi.mock("@/state/store", () => ({ useStore: () => store, StoreContext: createContext(null) }));
+vi.mock("@/state/thread-navigation", () => ({ openThread }));
+vi.mock("@/lib/thread-preferences", () => ({ useShowThreads: () => false }));
+vi.mock("@/state/api", () => ({ api }));
+
+import { ThreadParentDivider, ThreadParentLink, threadParent } from "./ThreadLineage";
+
+const bots = [
+  { id: "mochi", name: "Mochi", threadId: "main", tasks: [
+    { threadId: "main", title: "Main", createdAt: 1 },
+    { threadId: "plan", title: "Release plan", createdAt: 1 },
+    { threadId: "side", title: "New thread", createdAt: 1, sideOf: "plan" },
+    { threadId: "alone", title: "New thread", createdAt: 1, sideOf: "alone" },
+    { threadId: "orphan", title: "New thread", createdAt: 1, sideOf: "deleted" },
+    { threadId: "job", title: "QA: login", createdAt: 1, openedBy: { botId: "mochi", name: "Mochi", at: 1, threadId: "plan", kind: "work" } },
+    { threadId: "clean", title: "Summarise", createdAt: 1, contextMode: "clean", openedBy: { botId: "mochi", name: "Mochi", at: 1, threadId: "plan" } },
+    { threadId: "old", title: "Old job", createdAt: 1, openedBy: { botId: "mochi", name: "Mochi", at: 1 } },
+    { threadId: "far", title: "Count orders", createdAt: 1, machine: { id: "ks", name: "ks-game", online: true }, openedBy: { botId: "mochi", name: "Mochi", at: 1, threadId: "plan" } },
+  ] },
+  { id: "kai", name: "Kai", threadId: "kai-main", tasks: [
+    { threadId: "kai-main", title: "Main", createdAt: 1 },
+    { threadId: "asked", title: "Book a table", createdAt: 1, openedBy: { botId: "mochi", name: "Mochi", at: 1, threadId: "plan" } },
+  ] },
+] as never[];
+const task = (botId: string, threadId: string) => (bots as Array<{ id: string; tasks: Array<{ threadId: string }> }>).find((bot) => bot.id === botId)!.tasks.find((one) => one.threadId === threadId) as never;
+
+describe("Subagent of", () => {
+  let root: Root;
+  let container: HTMLDivElement;
+  beforeEach(() => {
+    store.state = { bots, groups: [] };
+    store.dispatch.mockClear();
+    openThread.mockClear();
+    container = document.createElement("div");
+    document.body.append(container);
+    root = createRoot(container);
+  });
+  afterEach(() => {
+    flushSync(() => root.unmount());
+    container.remove();
+  });
+
+  it("names the parent of each kind of child, and nothing for a thread nobody opened", () => {
+    expect(threadParent(bots, "mochi", task("mochi", "side"))).toMatchObject({ kind: "side", threadId: "plan", title: "Release plan" });
+    expect(threadParent(bots, "mochi", task("mochi", "job"))).toMatchObject({ kind: "subagent", botId: "mochi", threadId: "plan", title: "Release plan" });
+    expect(threadParent(bots, "mochi", task("mochi", "clean"))).toMatchObject({ kind: "clean" });
+    expect(threadParent(bots, "kai", task("kai", "asked"))).toMatchObject({ kind: "handoff", botId: "mochi", title: "Release plan" });
+    expect(threadParent(bots, "mochi", task("mochi", "plan"))).toBeNull();
+    // Opened in a chat nothing was said in, or beside one since deleted: no link to a chat that is not there.
+    expect(threadParent(bots, "mochi", task("mochi", "alone"))).toBeNull();
+    expect(threadParent(bots, "mochi", task("mochi", "orphan"))).toBeNull();
+    // Saved before openers were recorded: no guess, so never a link to the bot's current conversation (maybe itself).
+    expect(threadParent(bots, "mochi", task("mochi", "old"))).toBeNull();
+  });
+
+  it("says where a far child runs and leaves the machine out for one running here", () => {
+    flushSync(() => root.render(createElement(ThreadParentDivider, { botId: "mochi", threadId: "far" })));
+    expect(container.textContent).toBe("Subagent of·Release plan on ks-game");
+    flushSync(() => root.render(createElement(ThreadParentDivider, { botId: "mochi", threadId: "job" })));
+    expect(container.textContent).toBe("Subagent of·Release plan");
+    expect(container.textContent).not.toContain("undefined");
+    flushSync(() => root.render(createElement(ThreadParentDivider, { botId: "mochi", threadId: "side" })));
+    expect(container.textContent).toBe("Side chat of·Release plan");
+    flushSync(() => root.render(createElement(ThreadParentDivider, { botId: "mochi", threadId: "plan" })));
+    expect(container.textContent).toBe("");
+  });
+
+  it("keeps a compact link to the parent in the header, and the fallback where there is none", () => {
+    flushSync(() => root.render(createElement(ThreadParentLink, { botId: "mochi", threadId: "job", fallback: "Mochi" })));
+    const head = container.querySelector<HTMLButtonElement>("[data-thread-parent-head]")!;
+    expect(head.textContent).toBe("Release plan");
+    expect(head.getAttribute("aria-label")).toBe("Subagent of Release plan");
+    flushSync(() => head.click());
+    expect(openThread).toHaveBeenCalledWith(store.dispatch, { botId: "mochi", threadId: "plan" }, expect.anything(), false);
+    flushSync(() => root.render(createElement(ThreadParentLink, { botId: "mochi", threadId: "plan", fallback: "Mochi" })));
+    expect(container.textContent).toBe("Mochi");
+  });
+
+  it("is the link back to the parent", () => {
+    flushSync(() => root.render(createElement(ThreadParentDivider, { botId: "kai", threadId: "asked" })));
+    expect(container.textContent).toContain("Hand-off from");
+    const link = container.querySelector<HTMLButtonElement>("[data-thread-parent-link]")!;
+    expect(link.title).toBe("Open Release plan");
+    flushSync(() => link.click());
+    expect(openThread).toHaveBeenCalledWith(store.dispatch, { botId: "mochi", threadId: "plan" }, expect.anything(), false);
+  });
+});

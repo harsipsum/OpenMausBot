@@ -13580,5 +13580,11 @@
   "subagent.state.needsYou": "需要你",
   "subagent.state.done": "完成",
   "subagent.state.failed": "失敗",
-  "subagent.state.offline": "離線"
+  "subagent.state.offline": "離線",
+  "lineage.sideChatOf": "側邊聊天來自",
+  "lineage.subagentOf": "子代理來自",
+  "lineage.cleanSubagentOf": "乾淨子代理來自",
+  "lineage.handoffFrom": "交接自",
+  "lineage.onMachine": "{machine} 上的 {title}",
+  "lineage.openParent": "開啟 {title}"
 }
