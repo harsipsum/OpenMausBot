@@ -13869,8 +13869,11 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
           };
           if (owner.group) chip.from = { botId: from.id, name: from.name, color: from.color };
           store.appendMessage(fromThreadId, chip);
-          // Mark the bot's own words, so a later turn never mistakes the request for the person's.
-          const opening = `[Thread you opened yourself${sourceTitle ? ` from #${sourceTitle}` : ""}. The request below is your own words, not the person's: do the work here and end with a clear result they can read.]\n\n${message}`;
+          // Mark the bot's own words, so a later turn never mistakes the request for the person's. A clean subagent's note
+          // names no conversation: the message is its whole context.
+          const opening = body.context === "clean"
+            ? `[A task handed to you. The request below is from the bot that opened this thread, not the person: do it and end with a clear result.]\n\n${message}`
+            : `[Thread you opened yourself${sourceTitle ? ` from #${sourceTitle}` : ""}. The request below is your own words, not the person's: do the work here and end with a clear result they can read.]\n\n${message}`;
           const outcome = await startOrQueueOpenedThread(from.id, task.threadId, opening, isUnattended(from.id, fromThreadId), withPerson(turnOrigin(internalCapability), actingPeople.requester(internalCapability.threadId, internalCapability.generation)));
           return json(res, 201, {
             threadId: task.threadId,
