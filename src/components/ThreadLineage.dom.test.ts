@@ -21,6 +21,8 @@ const bots = [
     { threadId: "main", title: "Main", createdAt: 1 },
     { threadId: "plan", title: "Release plan", createdAt: 1 },
     { threadId: "side", title: "New thread", createdAt: 1, sideOf: "plan" },
+    { threadId: "alone", title: "New thread", createdAt: 1, sideOf: "alone" },
+    { threadId: "orphan", title: "New thread", createdAt: 1, sideOf: "deleted" },
     { threadId: "job", title: "QA: login", createdAt: 1, openedBy: { botId: "mochi", name: "Mochi", at: 1, threadId: "plan", kind: "work" } },
     { threadId: "clean", title: "Summarise", createdAt: 1, contextMode: "clean", openedBy: { botId: "mochi", name: "Mochi", at: 1, threadId: "plan" } },
     { threadId: "old", title: "Old job", createdAt: 1, openedBy: { botId: "mochi", name: "Mochi", at: 1 } },
@@ -55,6 +57,9 @@ describe("Subagent of", () => {
     expect(threadParent(bots, "mochi", task("mochi", "clean"))).toMatchObject({ kind: "clean" });
     expect(threadParent(bots, "kai", task("kai", "asked"))).toMatchObject({ kind: "handoff", botId: "mochi", title: "Release plan" });
     expect(threadParent(bots, "mochi", task("mochi", "plan"))).toBeNull();
+    // Opened in a chat nothing was said in, or beside one since deleted: no link to a chat that is not there.
+    expect(threadParent(bots, "mochi", task("mochi", "alone"))).toBeNull();
+    expect(threadParent(bots, "mochi", task("mochi", "orphan"))).toBeNull();
     // Saved before openers were recorded: no guess, so never a link to the bot's current conversation (maybe itself).
     expect(threadParent(bots, "mochi", task("mochi", "old"))).toBeNull();
   });
@@ -131,7 +136,7 @@ describe("side panel tabs", () => {
   it("opens a blank thread as the side chat in a new chat nothing was sent in, and forks a real one", async () => {
     api.mockResolvedValueOnce({ task: { threadId: "blank" } } as never);
     expect(await openSideChat({ botId: "mochi", text: "", dispatch: store.dispatch })).toBe(true);
-    expect(api).toHaveBeenLastCalledWith("/api/bots/mochi/tasks", { method: "POST", body: JSON.stringify({ select: false }) });
+    expect(api).toHaveBeenLastCalledWith("/api/bots/mochi/tasks", { method: "POST", body: JSON.stringify({ select: false, sideChat: true }) });
     expect(store.dispatch).toHaveBeenLastCalledWith({ type: "openForkPanel", kind: "bot", ownerId: "mochi", threadId: "blank", focusComposer: true });
     api.mockResolvedValueOnce({ task: { threadId: "forked" } } as never);
     expect(await openSideChat({ botId: "mochi", threadId: "plan", text: "what changed?", dispatch: store.dispatch })).toBe(true);

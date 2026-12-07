@@ -30,6 +30,8 @@ export function threadParent(bots: readonly Pick<Bot, "id" | "name" | "threadId"
   const owner = bots.find((one) => one.id === botId);
   const machine = task.machine?.name;
   if (task.sideOf) {
+    // Opened in a chat nothing was said in (beside itself), or beside a chat since deleted: no chat to go back to.
+    if (task.sideOf === task.threadId || !owner?.tasks?.some((one) => one.threadId === task.sideOf)) return null;
     return { kind: "side", botId, threadId: task.sideOf, title: titleOf(owner, task.sideOf) ?? "", ...(machine ? { machine } : {}) };
   }
   const opener = task.openedBy;

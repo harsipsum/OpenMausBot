@@ -2088,11 +2088,11 @@ export class Store {
   }
 
   /** `/side` and `/btw`: a thread of the bot's beside `sourceThreadId`; see createSideChat. */
-  sideChatTask(botId: string, sourceThreadId: string, branchLeafId: string | undefined, settledOnly: boolean): TaskRecord | null {
+  sideChatTask(botId: string, sourceThreadId: string, branchLeafId: string | undefined, settledOnly: boolean, beforeShown?: (task: TaskRecord) => void): TaskRecord | null {
     const bot = this.own(botId), source = this.taskByThread(botId, sourceThreadId), view = this.projectBotForTask(botId, sourceThreadId);
     if (!bot || !source || !view) return null;
     const task = createSideChat(bot, source, this.activePath(sourceThreadId, branchLeafId), settledOnly, { mode: approvalModeFor(view), alwaysAllow: view.alwaysAllow ?? [] },
-      (created) => this.commitBotChange(bot, "the side chat", threadAdded(created), () => { bot.tasks = [created, ...(bot.tasks ?? [])]; }));
+      (created) => { beforeShown?.(created); this.commitBotChange(bot, "the side chat", threadAdded(created), () => { bot.tasks = [created, ...(bot.tasks ?? [])]; }); });
     this.emit({ type: "bot", botId });
     return task;
   }

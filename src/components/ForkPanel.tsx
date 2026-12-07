@@ -133,7 +133,7 @@ export function ForkPanel({ full = false }: { full?: boolean }) {
             data-thread-back="" className="ui-icon-button shrink-0" onClick={close}><ArrowLeft size={16} aria-hidden="true" /></button>}
           {!fork && group && groupTask ? <ThreadPanelHeading group={group} task={groupTask} messages={panel.messages} working={Boolean(openedGroup?.working || openedGroup?.busyBotId)} work={work} onClose={close}
             roomShown={!inPlace && roomShown} /> : <div className="min-w-0 flex-1">
-            <h2 dir="auto" title={task?.title} className="truncate text-[15px] font-semibold leading-5 text-ink">{fork || botTask ? sideTitle ?? task?.title ?? label : label}</h2>
+            <h2 dir="auto" title={sideTitle ?? task?.title} className="truncate text-[15px] font-semibold leading-5 text-ink">{fork || botTask ? sideTitle ?? task?.title ?? label : label}</h2>
             <p dir="auto" className="truncate text-[12px] leading-4 text-ink-secondary">{group ? groupDisplayName(group) : bot?.name}</p>
           </div>}
           {!inPlace && <button type="button" aria-label={fork ? t("chat.closeForkPanel") : t("room.thread.close")} title={fork ? t("chat.closeForkPanel") : t("room.thread.close")}

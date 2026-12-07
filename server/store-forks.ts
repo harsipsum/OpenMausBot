@@ -71,11 +71,13 @@ export function createBotFork(bot: BotRecord, source: TaskRecord, path: Message[
 }
 
 /** `/side` and `/btw`: a real thread of the bot's with the source's model and permissions and its history up to the newest
- * settled point. `settledOnly` (the source is working): up to the person's newest message, before which every tool call has
- * its result, so the copy never holds half a tool exchange. No text yet: an empty side chat of it. */
+ * settled point. `settledOnly` (the source is working): up to the last text before the person's newest message, the one being
+ * answered (in words or files only), so the copy never holds half a tool exchange nor a message the side chat would answer
+ * again. No text yet: an empty side chat of it. */
 export function createSideChat(bot: BotRecord, source: TaskRecord, path: Message[], settledOnly: boolean,
   approval: { mode: ApprovalMode; alwaysAllow: string[] }, add: (task: TaskRecord) => void): TaskRecord {
-  const anchor = settledOnly ? path.findLast((message) => message.role === "user" && message.kind === "text" && message.text?.trim())?.id : undefined;
+  const asked = settledOnly ? path.findLastIndex((message) => message.role === "user" && !message.steered && !message.aside) : -1;
+  const anchor = settledOnly ? path.slice(0, Math.max(asked, 0)).findLast((message) => message.kind === "text" && (message.role === "bot" || (message.role === "user" && message.text?.trim())))?.id : undefined;
   const register = (created: TaskRecord) => {
     // Titled by its first message, like any new thread; until then clients call it a side chat.
     created.title = UNTITLED_THREAD;
@@ -92,6 +94,10 @@ export function createSideChat(bot: BotRecord, source: TaskRecord, path: Message
   task.outside = source.outside;
   task.botApi = source.botApi;
   if (source.botApiAsOwner) task.botApiAsOwner = true;
+  if (source.surface && source.surfaceSource !== "auto") {
+    task.surface = source.surface;
+    if (source.surfaceSource) task.surfaceSource = source.surfaceSource;
+  }
   register(task);
   return task;
 }

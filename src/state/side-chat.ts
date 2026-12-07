@@ -66,7 +66,7 @@ export async function openSideChat({ botId, threadId, branchLeafId, text, dispat
         method: "POST",
         body: JSON.stringify({ latest: true, sideChat: true, ...(branchLeafId ? { branchLeafId } : {}) }),
       })
-      : await api<{ bot?: BotAnnouncement; task: { threadId: string } }>(`/api/bots/${botId}/tasks`, { method: "POST", body: JSON.stringify({ select: false }) });
+      : await api<{ bot?: BotAnnouncement; task: { threadId: string } }>(`/api/bots/${botId}/tasks`, { method: "POST", body: JSON.stringify({ select: false, sideChat: true }) });
     if (result.bot) dispatch({ type: "botPatched", bot: result.bot });
     const tab: SideTab = { kind: "bot", ownerId: botId, threadId: result.task.threadId };
     set({ tabs: current.tabs.some((one) => sameTab(one, tab)) ? current.tabs : [...current.tabs, tab] });
