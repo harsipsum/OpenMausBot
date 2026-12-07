@@ -163,12 +163,12 @@ describe("the / menu in the composer", () => {
     expect(input.value).toBe("");
   });
 
-  it("offers no /fork in a blank new chat, which has no thread to fork yet", () => {
+  it("offers no /fork in a blank new chat, which has no thread to fork yet, but does offer a side chat", () => {
     const blank = newChatThreadId(bot.id);
     const blankDraft = `bot:${bot.id}:${blank}`;
     flushSync(() => root.render(createElement(Composer, { bot: { ...bot, threadId: blank } })));
     fill("/", 1, blankDraft);
-    expect(labels()).toEqual(["/goal", "/learn", "/setup", "/burst", "/fork-release", "/standup"]);
+    expect(labels()).toEqual(["/goal", "/learn", "/setup", "/burst", "/btw", "/fork-release", "/standup"]);
     const input = fill("/fork", 5, blankDraft);
     press(input, "Escape");
     expect(options()).toEqual([]);

@@ -8,8 +8,10 @@ import { useStoreDispatch } from "@/state/store-select";
 /** `/side`, `/btw` (or `/byb`) in a bot's chat, with or without text: a side chat opens on the right, a real thread of the
  * bot's with its tools, and any text is its first message. Where no single bot holds the chat (a room) it is refused, and the
  * text stays in the composer. */
-export function useComposerSideQuestion({ target, text, editText, stopDictation, focusComposer }: {
+export function useComposerSideQuestion({ target, phone, text, editText, stopDictation, focusComposer }: {
   target?: SideQuestionTarget;
+  /** One column, no room beside the chat. */
+  phone?: boolean;
   text: string;
   editText: (text: string) => void;
   stopDictation: () => void;
@@ -23,6 +25,7 @@ export function useComposerSideQuestion({ target, text, editText, stopDictation,
     if (question === null) return;
     stopDictation();
     if (!target) return refuseSideChat(t("sideChat.roomRefused"));
+    if (phone) return refuseSideChat(t("sideChat.phoneRefused"));
     if (opening) return;
     editText("");
     void openSideChat({ ...target, text: question, dispatch }).then((opened) => {
@@ -31,7 +34,7 @@ export function useComposerSideQuestion({ target, text, editText, stopDictation,
     });
   }
 
-  return { available: Boolean(target), target, command: question !== null, submit, focusComposer };
+  return { available: Boolean(target) && !phone, target, command: question !== null, submit, focusComposer };
 }
 
 /** Under the composer: why a side chat did not open. The side chat itself is in the thread panel on the right. */

@@ -51,19 +51,22 @@ const errorText = (error: unknown) => (error instanceof Error ? error.message : 
 /** Opens a side chat beside `threadId` and, when the command carried text, sends it there once. */
 export async function openSideChat({ botId, threadId, branchLeafId, text, dispatch }: {
   botId: string;
-  threadId: string;
+  /** Absent in a new chat nothing was sent in yet: the side chat is a blank thread of the bot's. */
+  threadId?: string;
   /** The branch on screen, so the side chat starts from what the person sees. */
   branchLeafId?: string;
   text: string;
   dispatch: (action: Action) => void;
 }): Promise<boolean> {
   if (current.opening) return false;
-  set({ ...current, opening: threadId, error: undefined });
+  set({ ...current, opening: threadId ?? botId, error: undefined });
   try {
-    const result = await api<{ bot?: BotAnnouncement; task: { threadId: string } }>(`/api/bots/${botId}/tasks/${threadId}/forks`, {
-      method: "POST",
-      body: JSON.stringify({ latest: true, sideChat: true, ...(branchLeafId ? { branchLeafId } : {}) }),
-    });
+    const result = threadId
+      ? await api<{ bot?: BotAnnouncement; task: { threadId: string } }>(`/api/bots/${botId}/tasks/${threadId}/forks`, {
+        method: "POST",
+        body: JSON.stringify({ latest: true, sideChat: true, ...(branchLeafId ? { branchLeafId } : {}) }),
+      })
+      : await api<{ bot?: BotAnnouncement; task: { threadId: string } }>(`/api/bots/${botId}/tasks`, { method: "POST", body: JSON.stringify({ select: false }) });
     if (result.bot) dispatch({ type: "botPatched", bot: result.bot });
     const tab: SideTab = { kind: "bot", ownerId: botId, threadId: result.task.threadId };
     set({ tabs: current.tabs.some((one) => sameTab(one, tab)) ? current.tabs : [...current.tabs, tab] });
@@ -118,7 +121,7 @@ export function closeSideTabs(dispatch: (action: Action) => void): void {
   dispatch({ type: "closeForkPanel" });
 }
 
-/** Tests start with no tabs. */
+/** No tabs: the panel closed (by any of its close paths), and tests start here. */
 export function resetSideChat(): void {
   set({ tabs: [] });
 }

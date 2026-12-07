@@ -3293,6 +3293,7 @@
   "sideChat.closeTab": "Close {title}",
   "sideChat.dismiss": "Dismiss",
   "sideChat.roomRefused": "Side chats open in a bot’s own chat. Open the bot and type /side there.",
+  "sideChat.phoneRefused": "Side chats open beside the chat, so they need a wider window. Widen it, or start a new thread with /new.",
   "lineage.sideChatOf": "Side chat of",
   "lineage.subagentOf": "Subagent of",
   "lineage.cleanSubagentOf": "Clean subagent of",

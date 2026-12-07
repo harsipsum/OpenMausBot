@@ -7,7 +7,8 @@ import type { Action, BotAnnouncement } from "./store";
 
 export interface SideQuestionTarget {
   botId: string;
-  threadId: string;
+  /** Absent in a new chat nothing was sent in yet: the side chat starts blank. */
+  threadId?: string;
 }
 
 export interface SideQuestionState extends SideQuestionTarget {
