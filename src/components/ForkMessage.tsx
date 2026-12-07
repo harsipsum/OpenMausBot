@@ -19,12 +19,13 @@ export function forkMessageItem(owner: Owner, dispatch: Dispatch<Action>, disabl
 
 const NO_FORKS: never[] = [];
 
-/** A null message: forks from any message of the thread. */
+/** A null message: forks from any message of the thread. Side chats are not listed. */
 function forksOf(state: AppState, owner: Omit<Owner, "messageId"> & { messageId: string | null }) {
   const tasks = owner.kind === "bot"
     ? state.bots?.find((bot) => bot.id === owner.ownerId)?.tasks
     : state.groups?.find((group) => group.id === owner.ownerId)?.tasks;
-  return tasks?.filter((task) => task.origin?.threadId === owner.threadId && (owner.messageId === null || task.origin.messageId === owner.messageId)) ?? NO_FORKS;
+  // A side chat lives in the panel's tabs, not as a fork link on the message it started from (T3 leaves no trace either).
+  return tasks?.filter((task) => !("sideOf" in task && task.sideOf) && task.origin?.threadId === owner.threadId && (owner.messageId === null || task.origin.messageId === owner.messageId)) ?? NO_FORKS;
 }
 
 /** The messages of a thread that conversations were forked from: one read for the whole transcript. */
