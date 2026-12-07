@@ -7017,5 +7017,19 @@
   "places.health.offline": "Ngoại tuyến",
   "places.health.offlineSeen": "Ngoại tuyến · hoạt động lần cuối {when}",
   "places.health.signedOut": "Đã đăng xuất. Mở {name} để đăng nhập lại.",
-  "places.health.outdated": "Cần cập nhật để hiển thị các bot của nó ở đây. Mở Thiết bị để cập nhật {name}."
+  "places.health.outdated": "Cần cập nhật để hiển thị các bot của nó ở đây. Mở Thiết bị để cập nhật {name}.",
+  "subagent.count": "{count} tác tử con",
+  "subagent.onMachine": "trên {machine}",
+  "subagent.openFull": "Mở {title}",
+  "subagent.summary.needsYou": "{count} đang chờ bạn",
+  "subagent.summary.failed": "{count} thất bại",
+  "subagent.summary.offline": "{count} ngoại tuyến",
+  "subagent.summary.working": "{count} đang chạy",
+  "subagent.summary.done": "Đã xong hết",
+  "subagent.state.starting": "Đang bắt đầu",
+  "subagent.state.running": "Đang chạy",
+  "subagent.state.needsYou": "Cần bạn",
+  "subagent.state.done": "Xong",
+  "subagent.state.failed": "Thất bại",
+  "subagent.state.offline": "Ngoại tuyến"
 }

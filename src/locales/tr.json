@@ -6837,5 +6837,19 @@
   "places.health.offline": "Çevrimdışı",
   "places.health.offlineSeen": "Çevrimdışı · son görülme: {when}",
   "places.health.signedOut": "Oturum kapandı. Yeniden oturum açmak için {name} yerini açın.",
-  "places.health.outdated": "Botlarını burada göstermek için güncelleme gerekiyor. {name} yerini güncellemek için Cihazlar'ı açın."
+  "places.health.outdated": "Botlarını burada göstermek için güncelleme gerekiyor. {name} yerini güncellemek için Cihazlar'ı açın.",
+  "subagent.count": "{count} alt ajan",
+  "subagent.onMachine": "{machine} üzerinde",
+  "subagent.openFull": "{title} aç",
+  "subagent.summary.needsYou": "{count} seni bekliyor",
+  "subagent.summary.failed": "{count} başarısız",
+  "subagent.summary.offline": "{count} çevrimdışı",
+  "subagent.summary.working": "{count} çalışıyor",
+  "subagent.summary.done": "Hepsi bitti",
+  "subagent.state.starting": "Başlıyor",
+  "subagent.state.running": "Çalışıyor",
+  "subagent.state.needsYou": "Sana ihtiyaç var",
+  "subagent.state.done": "Bitti",
+  "subagent.state.failed": "Başarısız",
+  "subagent.state.offline": "Çevrimdışı"
 }

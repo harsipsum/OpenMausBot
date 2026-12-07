@@ -12864,5 +12864,19 @@
   "places.health.offline": "ออฟไลน์",
   "places.health.offlineSeen": "ออฟไลน์ · พบล่าสุด {when}",
   "places.health.signedOut": "ออกจากระบบแล้ว เปิด {name} เพื่อลงชื่อเข้าใช้อีกครั้ง",
-  "places.health.outdated": "ต้องอัปเดตก่อนจึงจะแสดงบอทที่นี่ได้ เปิดอุปกรณ์เพื่ออัปเดต {name}"
+  "places.health.outdated": "ต้องอัปเดตก่อนจึงจะแสดงบอทที่นี่ได้ เปิดอุปกรณ์เพื่ออัปเดต {name}",
+  "subagent.count": "เอเจนต์ย่อย {count} ตัว",
+  "subagent.onMachine": "บน {machine}",
+  "subagent.openFull": "เปิด {title}",
+  "subagent.summary.needsYou": "{count} รอคุณอยู่",
+  "subagent.summary.failed": "{count} ล้มเหลว",
+  "subagent.summary.offline": "{count} ออฟไลน์",
+  "subagent.summary.working": "{count} กำลังทำงาน",
+  "subagent.summary.done": "เสร็จทั้งหมด",
+  "subagent.state.starting": "กำลังเริ่ม",
+  "subagent.state.running": "กำลังทำงาน",
+  "subagent.state.needsYou": "ต้องการคุณ",
+  "subagent.state.done": "เสร็จแล้ว",
+  "subagent.state.failed": "ล้มเหลว",
+  "subagent.state.offline": "ออฟไลน์"
 }

@@ -13589,5 +13589,19 @@
   "places.health.offline": "Offline",
   "places.health.offlineSeen": "Offline · last seen {when}",
   "places.health.signedOut": "Signed out. Open {name} to sign in again.",
-  "places.health.outdated": "Needs an update to show its bots here. Open Devices to update {name}."
+  "places.health.outdated": "Needs an update to show its bots here. Open Devices to update {name}.",
+  "subagent.count": "{count} subagents",
+  "subagent.onMachine": "on {machine}",
+  "subagent.openFull": "Open {title}",
+  "subagent.summary.needsYou": "{count} waiting on you",
+  "subagent.summary.failed": "{count} failed",
+  "subagent.summary.offline": "{count} offline",
+  "subagent.summary.working": "{count} working",
+  "subagent.summary.done": "All done",
+  "subagent.state.starting": "Starting",
+  "subagent.state.running": "Running",
+  "subagent.state.needsYou": "Needs you",
+  "subagent.state.done": "Done",
+  "subagent.state.failed": "Failed",
+  "subagent.state.offline": "Offline"
 }

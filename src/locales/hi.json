@@ -4623,5 +4623,19 @@
   "routines.accounts.calendar": "कैलेंडर खाता",
   "routines.accounts.automatic": "स्वचालित",
   "routines.accounts.unavailable": "{account} (उपलब्ध नहीं)",
-  "routines.accounts.help": "वह जुड़ा हुआ खाता जिसे यह रूटीन पढ़ता है और जिसमें ड्राफ़्ट लिखता है। स्वचालित पहले पढ़े गए खाते को ही पढ़ता रहता है।"
+  "routines.accounts.help": "वह जुड़ा हुआ खाता जिसे यह रूटीन पढ़ता है और जिसमें ड्राफ़्ट लिखता है। स्वचालित पहले पढ़े गए खाते को ही पढ़ता रहता है।",
+  "subagent.count": "{count} सबएजेंट",
+  "subagent.onMachine": "{machine} पर",
+  "subagent.openFull": "{title} खोलें",
+  "subagent.summary.needsYou": "{count} आपकी राह देख रहे हैं",
+  "subagent.summary.failed": "{count} विफल",
+  "subagent.summary.offline": "{count} ऑफ़लाइन",
+  "subagent.summary.working": "{count} काम कर रहे हैं",
+  "subagent.summary.done": "सब पूरा",
+  "subagent.state.starting": "शुरू हो रहा है",
+  "subagent.state.running": "चल रहा है",
+  "subagent.state.needsYou": "आपकी ज़रूरत है",
+  "subagent.state.done": "पूरा",
+  "subagent.state.failed": "विफल",
+  "subagent.state.offline": "ऑफ़लाइन"
 }

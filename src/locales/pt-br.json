@@ -13589,5 +13589,19 @@
   "places.health.offline": "Offline",
   "places.health.offlineSeen": "Offline · visto por último {when}",
   "places.health.signedOut": "Sessão encerrada. Abra {name} para entrar novamente.",
-  "places.health.outdated": "Precisa de uma atualização para mostrar seus bots aqui. Abra Dispositivos para atualizar {name}."
+  "places.health.outdated": "Precisa de uma atualização para mostrar seus bots aqui. Abra Dispositivos para atualizar {name}.",
+  "subagent.count": "{count} subagentes",
+  "subagent.onMachine": "em {machine}",
+  "subagent.openFull": "Abrir {title}",
+  "subagent.summary.needsYou": "{count} esperando por você",
+  "subagent.summary.failed": "{count} falhou",
+  "subagent.summary.offline": "{count} offline",
+  "subagent.summary.working": "{count} trabalhando",
+  "subagent.summary.done": "Tudo pronto",
+  "subagent.state.starting": "Iniciando",
+  "subagent.state.running": "Em execução",
+  "subagent.state.needsYou": "Precisa de você",
+  "subagent.state.done": "Concluído",
+  "subagent.state.failed": "Falhou",
+  "subagent.state.offline": "Offline"
 }

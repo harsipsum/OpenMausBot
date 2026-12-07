@@ -13157,5 +13157,19 @@
   "places.health.offline": "Offline",
   "places.health.offlineSeen": "Offline · terakhir terlihat {when}",
   "places.health.signedOut": "Sudah keluar. Buka {name} untuk masuk lagi.",
-  "places.health.outdated": "Perlu pembaruan agar bot-botnya tampil di sini. Buka Perangkat untuk memperbarui {name}."
+  "places.health.outdated": "Perlu pembaruan agar bot-botnya tampil di sini. Buka Perangkat untuk memperbarui {name}.",
+  "subagent.count": "{count} subagen",
+  "subagent.onMachine": "di {machine}",
+  "subagent.openFull": "Buka {title}",
+  "subagent.summary.needsYou": "{count} menunggumu",
+  "subagent.summary.failed": "{count} gagal",
+  "subagent.summary.offline": "{count} offline",
+  "subagent.summary.working": "{count} berjalan",
+  "subagent.summary.done": "Semua selesai",
+  "subagent.state.starting": "Memulai",
+  "subagent.state.running": "Berjalan",
+  "subagent.state.needsYou": "Perlu kamu",
+  "subagent.state.done": "Selesai",
+  "subagent.state.failed": "Gagal",
+  "subagent.state.offline": "Offline"
 }

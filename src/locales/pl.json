@@ -8037,5 +8037,19 @@
   "places.health.offline": "Offline",
   "places.health.offlineSeen": "Offline · ostatnio widziano {when}",
   "places.health.signedOut": "Wylogowano. Otwórz {name}, aby zalogować się ponownie.",
-  "places.health.outdated": "Wymaga aktualizacji, aby pokazać tutaj swoje boty. Otwórz Urządzenia, aby zaktualizować {name}."
+  "places.health.outdated": "Wymaga aktualizacji, aby pokazać tutaj swoje boty. Otwórz Urządzenia, aby zaktualizować {name}.",
+  "subagent.count": "Subagenty: {count}",
+  "subagent.onMachine": "na {machine}",
+  "subagent.openFull": "Otwórz {title}",
+  "subagent.summary.needsYou": "Czekają na ciebie: {count}",
+  "subagent.summary.failed": "Nieudane: {count}",
+  "subagent.summary.offline": "Offline: {count}",
+  "subagent.summary.working": "Pracują: {count}",
+  "subagent.summary.done": "Wszystko gotowe",
+  "subagent.state.starting": "Uruchamianie",
+  "subagent.state.running": "Działa",
+  "subagent.state.needsYou": "Potrzebuje ciebie",
+  "subagent.state.done": "Gotowe",
+  "subagent.state.failed": "Nieudane",
+  "subagent.state.offline": "Offline"
 }

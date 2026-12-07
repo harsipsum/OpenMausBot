@@ -5037,5 +5037,19 @@
   "routines.accounts.calendar": "Обліковий запис календаря",
   "routines.accounts.automatic": "Автоматично",
   "routines.accounts.unavailable": "{account} (недоступний)",
-  "routines.accounts.help": "Підключений обліковий запис, який читає ця рутина і в якому пише чернетки. Автоматично — і далі читати той, що був прочитаний першим."
+  "routines.accounts.help": "Підключений обліковий запис, який читає ця рутина і в якому пише чернетки. Автоматично — і далі читати той, що був прочитаний першим.",
+  "subagent.count": "Субагентів: {count}",
+  "subagent.onMachine": "на {machine}",
+  "subagent.openFull": "Відкрити {title}",
+  "subagent.summary.needsYou": "Чекають на тебе: {count}",
+  "subagent.summary.failed": "Не вдалося: {count}",
+  "subagent.summary.offline": "Офлайн: {count}",
+  "subagent.summary.working": "Працюють: {count}",
+  "subagent.summary.done": "Усе готово",
+  "subagent.state.starting": "Запускається",
+  "subagent.state.running": "Працює",
+  "subagent.state.needsYou": "Потрібен ти",
+  "subagent.state.done": "Готово",
+  "subagent.state.failed": "Не вдалося",
+  "subagent.state.offline": "Офлайн"
 }

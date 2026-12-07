@@ -13566,5 +13566,19 @@
   "teamFiles.scopeAll": "整個組織",
   "teamFiles.departmentEmpty.title": "{department} 還沒有檔案",
   "automations.departmentEmpty": "{department} 還沒有自動化。",
-  "automations.filterEmpty": "沒有符合這個篩選條件的自動化。"
+  "automations.filterEmpty": "沒有符合這個篩選條件的自動化。",
+  "subagent.count": "{count} 個子代理",
+  "subagent.onMachine": "在 {machine} 上",
+  "subagent.openFull": "開啟 {title}",
+  "subagent.summary.needsYou": "{count} 個在等你",
+  "subagent.summary.failed": "{count} 個失敗",
+  "subagent.summary.offline": "{count} 個離線",
+  "subagent.summary.working": "{count} 個進行中",
+  "subagent.summary.done": "全部完成",
+  "subagent.state.starting": "正在開始",
+  "subagent.state.running": "執行中",
+  "subagent.state.needsYou": "需要你",
+  "subagent.state.done": "完成",
+  "subagent.state.failed": "失敗",
+  "subagent.state.offline": "離線"
 }

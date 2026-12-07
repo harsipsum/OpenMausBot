@@ -4765,5 +4765,19 @@
   "routines.accounts.calendar": "Compte d'agenda",
   "routines.accounts.automatic": "Automatique",
   "routines.accounts.unavailable": "{account} (indisponible)",
-  "routines.accounts.help": "Le compte connecté que cette routine lit et dans lequel elle rédige des brouillons. Automatique continue de lire le premier compte lu."
+  "routines.accounts.help": "Le compte connecté que cette routine lit et dans lequel elle rédige des brouillons. Automatique continue de lire le premier compte lu.",
+  "subagent.count": "{count} sous-agents",
+  "subagent.onMachine": "sur {machine}",
+  "subagent.openFull": "Ouvrir {title}",
+  "subagent.summary.needsYou": "{count} t’attendent",
+  "subagent.summary.failed": "{count} en échec",
+  "subagent.summary.offline": "{count} hors ligne",
+  "subagent.summary.working": "{count} en cours",
+  "subagent.summary.done": "Tout est terminé",
+  "subagent.state.starting": "Démarrage",
+  "subagent.state.running": "En cours",
+  "subagent.state.needsYou": "A besoin de toi",
+  "subagent.state.done": "Terminé",
+  "subagent.state.failed": "Échec",
+  "subagent.state.offline": "Hors ligne"
 }
