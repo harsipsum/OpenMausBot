@@ -48,8 +48,9 @@ function world(options: { live?: string[]; privateTo?: string; steers?: boolean;
   const answeredLive: Array<{ threadId: string; requestId: string; text: string }> = [];
   const settled: string[] = [];
   const steered: Array<{ threadId: string; text: string }> = [];
+  const unproven: string[] = [];
   const deps: QuestionRoutingDeps = {
-    handedInUnproven: () => {}, store: store as unknown as QuestionRoutingDeps["store"],
+    handedInUnproven: (threadId) => { unproven.push(threadId); }, store: store as unknown as QuestionRoutingDeps["store"],
     active: () => [...nodes.values()],
     node: (id) => nodes.get(id),
     parkedFor: (botId) => [...nodes.values()].filter((one) => one.botId === botId && one.status === "waiting" && one.question !== undefined),
@@ -69,7 +70,7 @@ function world(options: { live?: string[]; privateTo?: string; steers?: boolean;
     steer: async (threadId, text) => { if (options.steers === false) return false; steered.push({ threadId, text }); return true; },
     mayReach: (fromThreadId, toThreadId) => !(options.confined ?? []).includes(fromThreadId) || (options.confined ?? []).includes(toThreadId),
   };
-  return { routing: createQuestionRouting(deps), store, rows, node, nodes, answeredNodes, answeredLive, settled, steered };
+  return { routing: createQuestionRouting(deps), store, rows, node, nodes, answeredNodes, answeredLive, settled, steered, unproven };
 }
 
 describe("at Full access a question asked with an ask tool", () => {
@@ -350,5 +351,19 @@ describe("work from outside stays out of a person's work", () => {
     own.node({ status: "running" });
     expect(await own.routing.relay({ sender: FUCHS, senderThreadId: "inbox", target: DACHS, message: "Excel", threadId: "work" })).toMatchObject({ outcome: "injected" });
     expect(own.steered).toHaveLength(1);
+  });
+});
+
+describe("steering a hand-off", () => {
+  it("marks the running turn unproven only when the message reached it, and never when it acts for the person", async () => {
+    const refused = world({ steers: false });
+    expect(await refused.routing.handOn({ sender: FUCHS, senderThreadId: "inbox", target: DACHS, message: "Use CSV." }, refused.node({ status: "running" }))).toBeUndefined();
+    expect(refused.unproven).toEqual([]);
+    const lent = world();
+    expect(await lent.routing.handOn({ sender: FUCHS, senderThreadId: "inbox", target: DACHS, message: "Use CSV.", lends: true }, lent.node({ status: "running" }))).toMatchObject({ outcome: "injected" });
+    expect(lent.unproven).toEqual([]);
+    const plain = world();
+    expect(await plain.routing.handOn({ sender: FUCHS, senderThreadId: "inbox", target: DACHS, message: "Use CSV." }, plain.node({ status: "running" }))).toMatchObject({ outcome: "injected" });
+    expect(plain.unproven).toEqual(["work"]);
   });
 });

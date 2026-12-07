@@ -142,8 +142,9 @@ export function createQuestionRouting(deps: QuestionRoutingDeps) {
    * result still returns once. Undefined when no such turn runs or its engine cannot take it now. */
   async function handOn(input: { sender: BotRecord; senderThreadId: string; target: BotRecord; message: string; lends?: boolean }, running: HandoffView | undefined): Promise<PeerDeliveryReceipt | undefined> {
     const { sender, target, message } = input;
-    if (running && !input.lends) deps.handedInUnproven(running.threadId);
     if (!running || !(await deps.steer(running.threadId, composeAddition(running.id, sender.name, message, running.origin?.kind === "outside" ? AUTHORITY.info : AUTHORITY.behalf)))) return undefined;
+    // Only a message that reached the turn marks it; one that acts for the person keeps the proof the turn carries.
+    if (!input.lends) deps.handedInUnproven(running.threadId);
     store.appendMessage(running.threadId, { role: "user", kind: "text", text: escapeNotes(message), peerAsk: { botId: sender.id, name: sender.name }, aside: true, steered: true });
     const title = store.taskByThread(target.id, running.threadId)?.title;
     store.appendMessage(input.senderThreadId, sentRow({ sender, recipient: target, threadId: running.threadId, via: "direct", steered: true, language: conversationLanguage(input.senderThreadId),
