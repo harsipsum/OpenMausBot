@@ -1,6 +1,6 @@
 import { use } from "react";
 import { ChevronRight, MessagesSquare } from "lucide-react";
-import { openThread, type Message } from "@/state/store";
+import { openThread, type Bot, type Message } from "@/state/store";
 import { useStoreRef } from "@/state/store-ref";
 import { sameFields, useStoreSelector } from "@/state/store-select";
 import { useShowThreads } from "@/lib/thread-preferences";
@@ -8,9 +8,19 @@ import { t } from "@/lib/i18n";
 import { activityText } from "@/lib/activity-text";
 import { cn } from "@/lib/cn";
 import { BotAvatar } from "./Avatar";
-import { OpenExchangeContext } from "./HandoffExchange";
+import { OpenExchangeContext, type HandoffExchange } from "./HandoffExchange";
 import { HandoffReply } from "./HandoffReply";
 import { HandoffStatusChip } from "./HandoffStatusChip";
+
+/** A teammate's work for the bot that sent it, read in place of this chat; null for any other thread, which opens in its own
+ * chat. The helper's main chat is its talk with the person, not with the asker: that still opens there. */
+export function handoffExchange(message: Message, bot: Pick<Bot, "id" | "name" | "color" | "threadId" | "tasks"> | undefined): HandoffExchange | null {
+  const ref = message.threadRef, asker = message.from;
+  if (!ref || !bot || message.sentDirectly || !asker || asker.botId === bot.id) return null;
+  if (ref.threadId === bot.threadId || !(bot.tasks ?? []).some((task) => task.threadId === ref.threadId)) return null;
+  const handoff = message.handoff, ended = handoff?.state === "done" || handoff?.state === "failed";
+  return { asker, helper: { botId: bot.id, name: bot.name, color: bot.color }, threadId: ref.threadId, ...(handoff ? { id: handoff.id, sentAt: message.at, ...(ended ? { endedAt: handoff.at } : {}) } : {}) };
+}
 
 export function ThreadChip({ message, threadId }: { message: Message; threadId?: string }) {
   const store = useStoreRef();
@@ -27,14 +37,7 @@ export function ThreadChip({ message, threadId }: { message: Message; threadId?:
   const direct = message.sentDirectly;
   const label = !direct ? activityText(tool, tool.name)
     : direct.room ? t("chat.sentDirectlyNotInRoom", { name: direct.name, room: direct.room }) : t("chat.sentDirectly", { name: direct.name });
-  // A teammate's work for the bot that sent it is read in place of this chat; any other thread still opens in its own chat.
-  const asker = message.from;
-  // The helper's main chat is its talk with the person, not with the asker: that still opens there.
-  const handoff = message.handoff, ended = handoff?.state === "done" || handoff?.state === "failed";
-  const workThread = bot && ref.threadId !== bot.threadId && (bot.tasks ?? []).some((task) => task.threadId === ref.threadId);
-  const exchange = openExchange && !direct && asker && bot && asker.botId !== bot.id && workThread
-    ? { asker, helper: { botId: bot.id, name: bot.name, color: bot.color }, threadId: ref.threadId, ...(handoff ? { id: handoff.id, sentAt: message.at, ...(ended ? { endedAt: handoff.at } : {}) } : {}) }
-    : null;
+  const exchange = openExchange ? handoffExchange(message, bot) : null;
   const exchangeLabel = bot ? t("chat.handoffExchange.open", { name: bot.name }) : "";
   return (
     <HandoffReply message={message} threadId={threadId}>

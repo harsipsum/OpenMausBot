@@ -11,7 +11,8 @@ vi.mock("@/state/store", () => ({ useStore: () => store, StoreContext: createCon
 vi.mock("@/state/thread-navigation", () => ({ openThread }));
 vi.mock("@/lib/thread-preferences", () => ({ useShowThreads: () => true }));
 
-import { batchSummary, childState, elapsedText, spawnBatch, SubagentRow } from "./SubagentRow";
+import { batchSummary, childState, childView, elapsedText, spawnBatch, SubagentRow } from "./SubagentRow";
+import { OpenExchangeContext } from "./HandoffExchange";
 import { currentSideChat, resetSideChat } from "@/state/side-chat";
 
 const ENGINE = "claude-main";
@@ -120,6 +121,37 @@ describe("subagent rows", () => {
     const moving = [...container.querySelectorAll<HTMLElement>("[class*='transition'], [class*='animate']")];
     expect(moving.length).toBeGreaterThan(0);
     for (const element of moving) expect(element.className).toMatch(/motion-reduce:transition-none|motion-safe:animate/);
+  });
+
+  it("says Starting until a child's first turn, keeps its time once it ends, and shows a failure in red", () => {
+    const fresh = child("n", "turn-9", { at: NOW });
+    expect(childState(fresh, { busy: false })).toBe("claimed");
+    expect(childState(fresh, { busy: true })).toBe("working");
+    expect(childState(fresh, { busy: false })).toBe("done");
+    const ended = child("z", "turn-9");
+    const first = childView(ended, { busy: false, updatedAt: NOW - 1_000 }).endedAt;
+    expect(childView(ended, { busy: false, updatedAt: NOW }).endedAt).toBe(first);
+    render([child("c", "turn-3"), child("d", "turn-3", { threadRef: { botId: "mochi", threadId: "t-c", title: "Again" }, tool: { name: "start_thread", ok: false } as Message["tool"] })]);
+    expect(container.querySelector("[data-subagent-summary]")!.className).toContain("text-danger");
+  });
+
+  it("has no arrow where nothing fits beside the chat, so a phone never gets a side tab", () => {
+    vi.spyOn(window, "matchMedia").mockImplementation((media) => ({ matches: false, media, addEventListener() {}, removeEventListener() {} }) as never);
+    render([child("a", "turn-1")]);
+    expect(container.querySelector("[data-subagent-open='side']")).toBeNull();
+    expect(container.querySelector("[data-subagent-open='full']")).not.toBeNull();
+    expect(currentSideChat().tabs).toEqual([]);
+    vi.restoreAllMocks();
+  });
+
+  it("opens a teammate's hand-off as its exchange in place, from inside the row", () => {
+    const open = vi.fn();
+    const handed = child("h", "turn-4", { from: { botId: "kai", name: "Kai", color: "green" }, threadRef: { botId: "mochi", threadId: "t-c", title: "Book a table" } });
+    flushSync(() => root.render(createElement(OpenExchangeContext, { value: open }, createElement(SubagentRow, { messages: [child("a", "turn-4"), handed] }))));
+    flushSync(() => container.querySelector<HTMLButtonElement>("[aria-expanded]")!.click());
+    flushSync(() => container.querySelector<HTMLButtonElement>("[data-subagent-child='t-c'] [data-subagent-open='exchange']")!.click());
+    expect(open).toHaveBeenCalledWith(expect.objectContaining({ threadId: "t-c", asker: expect.objectContaining({ botId: "kai" }), helper: expect.objectContaining({ botId: "mochi" }) }));
+    expect(openThread).not.toHaveBeenCalled();
   });
 
   it("reads elapsed time the way T3 does", () => {

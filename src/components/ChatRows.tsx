@@ -12,9 +12,8 @@ import { HandoffChip, HandoffReply } from "./HandoffReply";
 import { RefusedHandoffChip } from "./RefusedHandoffChip";
 import { TeammateChip } from "./TeammateChip";
 import { ThreadChip } from "./ThreadChip";
-import { OpenExchangeContext } from "./HandoffExchange";
 import { PeerMessagesContext } from "./PeerExchange";
-import { isChildRow, spawnBatch, SubagentRow } from "./SubagentRow";
+import { DrawnRowsContext, isChildRow, spawnBatch, SubagentRow } from "./SubagentRow";
 import { ToolActivity } from "./ToolActivity";
 
 export interface ChatRows {
@@ -52,13 +51,12 @@ export const ActivityChip = memo(function ActivityChip({ message, place = "auto"
   return <ToolActivity tool={tool} live={liveTools.has(message.id)} place={toolPlace(tool.name, place)} source={{ threadId, messageId: message.id }} />;
 });
 
-/** A thread a bot opened from this chat. The threads one turn opened stand as one subagent row where the first was. A
- * hand-off to a teammate, where the main chat can open its exchange in place, keeps its own chip. */
+/** A thread a bot opened from this chat. The threads one turn opened, hand-offs to teammates included, stand as one
+ * subagent row where the first drawn one is, so a child scrolled out of the window never hides the ones still shown. */
 function ChildThreadChip({ message, threadId }: { message: Message; threadId: string }) {
-  const transcript = use(PeerMessagesContext), openExchange = use(OpenExchangeContext);
-  const ownChip = (one: Message) => Boolean(openExchange && one.from && one.threadRef && one.from.botId !== one.threadRef.botId);
-  if (ownChip(message) || !isChildRow(message)) return <ThreadChip message={message} threadId={threadId} />;
-  const batch = spawnBatch(transcript.length ? transcript : [message], message).filter((one) => !ownChip(one));
+  const transcript = use(PeerMessagesContext), drawn = use(DrawnRowsContext);
+  if (!isChildRow(message)) return <ThreadChip message={message} threadId={threadId} />;
+  const batch = spawnBatch(drawn?.length ? drawn : transcript.length ? transcript : [message], message);
   if (batch.length && batch[0]!.id !== message.id) return null;
   if (batch.length > 1) return <SubagentRow messages={batch} />;
   // One child keeps what its hand-off brought back (result, files, done-when) under its row.
