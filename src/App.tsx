@@ -83,6 +83,7 @@ import { useBotListDrawer } from "@/hooks/use-bot-list-drawer";
 import { useSwitchHold } from "@/hooks/use-switch-hold";
 import { usePrefetchedSwitch, useReadAhead } from "@/state/use-thread-prefetch";
 import { usePhoneBack } from "@/hooks/use-phone-back";
+import { useOneSidePanel } from "@/hooks/use-one-side-panel";
 import { useRememberedSidePanel } from "@/hooks/use-remembered-side-panel";
 import { closeSidePanels } from "@/lib/page-open";
 import { phoneBackStep, phoneBackSteps } from "@/lib/phone-back";
@@ -109,7 +110,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
     config, bots, groups, notifications, forkPanel, hydrated, connected, cloudAdd,
     activeView, selectedId, newChat, pluginsOpen, settingsOpen, notificationsOpen,
     computerOpen, inspectorOpen, activityOpen, routinesFocus, instances,
-    shortcutsOpen, webPanelId, appSettingsOpen, notice,
+    shortcutsOpen, webPanelId, appSettingsOpen, notice, notificationsPinned,
   } = useStoreSelector((s) => ({
     config: s.config,
     bots: s.bots,
@@ -134,6 +135,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
     webPanelId: s.webPanelId,
     appSettingsOpen: s.appSettingsOpen,
     notice: s.notice,
+    notificationsPinned: s.notificationsPinned,
   }), sameFields);
   useTeamChats(config);
   const needsYou = needsYouVersion(bots, groups, notifications);
@@ -160,6 +162,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
   useEffect(() => {
     if (!sidebarInline && forkPanel) dispatch({ type: "closeForkPanel" });
   }, [sidebarInline, forkPanel, dispatch]);
+  useOneSidePanel({ threadId: forkPanel?.threadId ?? null, notificationsOpen, notificationsPinned }, dispatch);
   useRememberedSidePanel({ activeView, computerOpen, inspectorOpen, appSettingsOpen }, dispatch, { enabled: sidebarInline, inspector: !remoteClient });
   useEffect(() => {
     if (!window.ogb?.environments) return;

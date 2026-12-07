@@ -3,6 +3,7 @@ import type { Message } from "@/state/store";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
+import { claimSide, onSideClaimed } from "@/lib/side-panels";
 import type { AppDocument, AppPayload } from "../../../shared/app";
 import { appBlockedLine } from "./app-blocked";
 import { APP_FRAME_LIMITS } from "../../../shared/app-frame/bridge";
@@ -209,8 +210,10 @@ function AppRow({ botId, botName, threadId, groupId, message, payload, pool, roo
   useEffect(() => {
     if (!paneOpen) return;
     openPage(threadId, { appId: message.id, rev });
+    // The pane is one of the panels beside the chat (lib/side-panels): it takes that side, and gives it up to the next one.
+    claimSide("page"); const offSide = onSideClaimed("page", () => setFullScreen(false));
     const off = onPageOpened(() => { if (openPageFor(threadId)?.appId !== message.id) setFullScreen(false); });
-    return () => { off(); closePage(threadId, message.id); };
+    return () => { off(); offSide(); closePage(threadId, message.id); };
   }, [paneOpen, threadId, message.id, rev]);
   const draft = (text: string) => {
     appendComposerDraft(`bot:${botId}:${threadId}`, text);

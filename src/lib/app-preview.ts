@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 
+import { onSideClaimed } from "./side-panels";
+
 /** The published app shown beside the chat. Renderer-only: nothing about it is stored or sent anywhere. */
 export interface AppPreview {
   url: string;
@@ -19,6 +21,7 @@ function set(next: AppPreview | null): void {
 
 export const openAppPreview = (preview: AppPreview): void => set({ ...preview });
 export const closeAppPreview = (): void => set(null);
+onSideClaimed("app", closeAppPreview);
 
 export function useAppPreview(): AppPreview | null {
   return useSyncExternalStore((listener) => { listeners.add(listener); return () => { listeners.delete(listener); }; }, () => current, () => null);

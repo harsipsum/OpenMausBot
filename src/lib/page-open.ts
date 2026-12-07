@@ -7,6 +7,7 @@ import { openExternalLink } from "./app-links";
 import { openAppPreview, type AppPreview } from "./app-preview";
 import { browserAvailable, builtInBrowserEnabled, type FeatureFlagConfig } from "./feature-flags";
 import { knownPublishedApp, showable } from "./published-apps";
+import { claimSide, type SidePanel } from "./side-panels";
 
 export const PAGES_DOMAIN = "mausbot.page";
 
@@ -84,14 +85,16 @@ const SIDE_PANELS = ["toggleComputer", "toggleSettings", "toggleInspector", "tog
 
 type SidePanelDispatch = (action: { type: (typeof SIDE_PANELS)[number]; open: false }) => void;
 
-/** Closes every panel on the chat's right side, so a preview can take that side. */
-export function closeSidePanels(dispatch: SidePanelDispatch): void {
+/** Closes every panel on the chat's right side but `keep`, so it can take that side: the store's own, and every other
+ * one in side-panels.ts. With no `keep`, all of them close. */
+export function closeSidePanels(dispatch: SidePanelDispatch, keep?: SidePanel, key?: string): void {
   for (const type of SIDE_PANELS) dispatch({ type, open: false });
+  claimSide(keep, key);
 }
 
 /** Shows a published app beside the open conversation, in place of any other panel on that side. */
 export function showAppBesideChat(dispatch: SidePanelDispatch, preview: AppPreview): void {
-  closeSidePanels(dispatch);
+  closeSidePanels(dispatch, "app");
   openAppPreview(preview);
 }
 
