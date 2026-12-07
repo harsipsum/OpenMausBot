@@ -33,7 +33,7 @@ export interface TaskRouteDeps {
   store: Pick<Store,
     | "bot" | "bots" | "taskByThread" | "project" | "projectBotForTask" | "patchTask" | "patchProject" | "tasks"
     | "switchTaskModel" | "switchTask" | "retitleTask" | "taskTitleChanges" | "reorderProjects" | "refreshTaskPermissions" | "messagesTail"
-    | "messagesFor" | "deleteTasks" | "deleteProject" | "createTask" | "forkTask" | "createProject" | "appendMessage">;
+    | "messagesFor" | "deleteTasks" | "deleteProject" | "createTask" | "forkTask" | "sideChatTask" | "createProject" | "appendMessage">;
   sideConversations: Pick<SideConversations, "get" | "drop">;
   /** On a Cloud home only the owner changes how a bot asks for approval. */
   cloudHome: boolean;
@@ -181,6 +181,13 @@ export function createTaskRoutes(deps: TaskRouteDeps): RouteHandler & { deleteTa
       if (!fork) return json(res, 400, { error: "Provide a string messageId or set latest to true" });
       const notYours = cloudThreadRefusal(auth, m[2]);
       if (notYours) return json(res, 403, { error: notYours });
+      if (fork.sideChat) {
+        // A side chat opens while the conversation works, from its newest settled point, and in a chat with nothing said yet.
+        const sideChat = store.sideChatTask(bot.id, m[2], fork.branchLeafId, threadBusy(bot.id, m[2]));
+        if (!sideChat) return json(res, 404, { error: "no such conversation" });
+        if (auth.kind === "session") threadStarters.set(sideChat.threadId, actorKey(auth));
+        return json(res, 201, { bot: publicBot(store.bot(bot.id)!), task: wireTask(sideChat, store.bot(bot.id)!.modelSelection) } satisfies TaskResponse);
+      }
       if (threadBusy(bot.id, m[2])) return json(res, 409, FORK_BUSY);
       const side = fork.side === undefined ? null : sideConversations.get(fork.side, { botId: bot.id, threadId: m[2], actor: sideActor(auth, actorKey) });
       if (fork.side !== undefined && !side) return json(res, 404, userError("serverError.sideQuestion.ended"));

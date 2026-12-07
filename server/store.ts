@@ -2146,6 +2146,39 @@ export class Store {
     return task;
   }
 
+  /** `/side` and `/btw`: a real thread of the bot's beside `sourceThreadId`, with its model and permissions and its history up
+   * to the newest settled point. `settledOnly` (the source is working): up to the person's newest message, before which every
+   * tool call has its result, so the copy never holds half a tool exchange. No text yet: an empty side chat of it. */
+  sideChatTask(botId: string, sourceThreadId: string, branchLeafId: string | undefined, settledOnly: boolean): TaskRecord | null {
+    const bot = this.own(botId);
+    const source = this.taskByThread(botId, sourceThreadId);
+    if (!bot || !source) return null;
+    const sourceView = this.projectBotForTask(botId, sourceThreadId)!;
+    const approval = { mode: approvalModeFor(sourceView), alwaysAllow: sourceView.alwaysAllow ?? [] };
+    const path = this.activePath(sourceThreadId, branchLeafId);
+    const anchor = settledOnly ? path.findLast((message) => message.role === "user" && message.kind === "text" && message.text?.trim())?.id : undefined;
+    const register = (created: TaskRecord) => {
+      // Titled by its first message, like any new thread; until then clients call it a side chat.
+      created.title = UNTITLED_THREAD;
+      created.sideOf = sourceThreadId;
+      this.commitBotChange(bot, "the side chat", threadAdded(created), () => { bot.tasks = [created, ...(bot.tasks ?? [])]; });
+    };
+    let task = settledOnly && anchor === undefined ? null : createBotFork(bot, source, path, anchor, approval, register);
+    if (!task) {
+      task = buildTask(bot, UNTITLED_THREAD, source.projectId, undefined, undefined, source.modelSelection, source.cwd);
+      task.approvalMode = approval.mode;
+      task.autoApprove = approval.mode === "auto";
+      task.alwaysAllow = structuredClone(approval.alwaysAllow);
+      // The same reach as the conversation it sits beside, as a fork gets.
+      task.outside = source.outside;
+      task.botApi = source.botApi;
+      if (source.botApiAsOwner) task.botApiAsOwner = true;
+      register(task);
+    }
+    this.emit({ type: "bot", botId });
+    return task;
+  }
+
   setTaskOpenedBy(botId: string, threadId: string, openedBy: TaskOpenedBy): TaskRecord | null {
     const bot = this.own(botId);
     const task = this.taskByThread(botId, threadId);
