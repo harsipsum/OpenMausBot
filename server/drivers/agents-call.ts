@@ -321,12 +321,13 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
   }
   if (name === "handoff") {
     const action = String(args.action ?? ""), id = String(args.id ?? "").trim();
-    if (!["stop", "continue"].includes(action) || !/^[\w-]{4,64}$/.test(id)) {
-      return { text: 'handoff takes action ("stop" or "continue"), id (the assignment id from your receipt) and, for continue, follow_up.', isError: true };
+    if (!["steer", "stop", "continue"].includes(action) || !/^[\w-]{4,64}$/.test(id)) {
+      return { text: 'handoff takes action ("steer", "stop" or "continue"), id (the assignment id from your receipt) and, for steer and continue, follow_up.', isError: true };
     }
     const message = typeof args.follow_up === "string" ? args.follow_up.trim() : "";
     const { ok, status, body: r } = await apiResponse(`/api/internal/handoffs/${encodeURIComponent(id)}/${action}`, { method: "POST", body: JSON.stringify(message ? { message } : {}) });
     if (action === "continue") return apiAnswer(ok, status, r);
+    if (action === "steer" && ok) return { text: `Steered hand-off ${id}: its running turn reads your message at its next step. Its one result still comes back to you; end your turn unless you have other work.` };
     if (!ok) return { text: `Couldn't ${action} hand-off ${id}: ${String(r.error ?? `HTTP ${status}`)}.`, isError: true };
     return { text: r.outcome === "already-ended" ? `Hand-off ${id} had already ended (${String(r.status ?? "")}); nothing was stopped.` : `Stopped hand-off ${id} and what it handed on. Its report comes back to you as stopped; check what it already did before handing the work on again.` };
   }

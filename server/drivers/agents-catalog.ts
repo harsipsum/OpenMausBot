@@ -208,11 +208,11 @@ const TOOL_DEFINITIONS = [
   },
   {
     name: "handoff",
-    description: "Use when asked to stop, cancel or halt a hand-off (stop), or to carry on a stopped or finished one (continue, with follow_up).",
+    description: "Use when asked to stop, cancel or halt a hand-off (stop), to correct or refocus a running one (steer), or to carry on a stopped or finished one (continue); steer and continue need follow_up.",
     inputSchema: { type: "object", additionalProperties: false, properties: {
-      action: { type: "string", enum: ["stop", "continue"] },
+      action: { type: "string", enum: ["steer", "stop", "continue"] },
       id: { type: "string" },
-      follow_up: { type: "string", description: "Required for continue: what the teammate does next." },
+      follow_up: { type: "string", description: "For steer and continue: what the teammate does next." },
     }, required: ["action", "id"] },
   },
   {

@@ -1,7 +1,7 @@
 import type { CoordinateBotsCall, HandoffView } from "./coordinator.ts";
 import { STOPPED_AGAIN } from "./runtime-coordinator.ts";
 
-export const HANDOFF_ACTIONS = ["stop", "continue"] as const;
+export const HANDOFF_ACTIONS = ["steer", "stop", "continue"] as const;
 export type HandoffAction = (typeof HANDOFF_ACTIONS)[number];
 export const HANDOFF_MESSAGE_MAX = 12_000;
 
@@ -22,12 +22,14 @@ export interface HandoffControlDeps {
   node(id: string): HandoffView | undefined;
   name(botId: string): string | undefined;
   stop(id: string): "stopped" | "ended" | undefined;
+  /** Hands `message` to the turn running this hand-off, which reads it at its next step; false when no turn can take it now. */
+  steer(node: HandoffView, message: string): Promise<boolean>;
   /** The unfinished assignments that run in this thread, read from the coordinator's saved rows. */
   openIn(threadId: string): HandoffView[];
   followUp(call: CoordinateBotsCall): Promise<HandoffControlAnswer>;
 }
 
-const ROUTE = /^\/api\/internal\/handoffs\/([\w-]+)\/(stop|continue)$/;
+const ROUTE = /^\/api\/internal\/handoffs\/([\w-]+)\/(steer|stop|continue)$/;
 
 export function handoffControlRoute(method: string, path: string): { id: string; action: HandoffAction } | null {
   const m = method === "POST" ? ROUTE.exec(path) : null;
@@ -61,10 +63,17 @@ export function createHandoffControl() {
       return { status: 200, body: { outcome: outcome === "ended" ? "already-ended" : "stopped", status: deps.node(own.id)?.status ?? own.status } };
     }
     const message = req.message?.trim() ?? "";
-    if (!message) return { status: 400, body: { error: "continue needs a follow_up" } };
+    if (!message) return { status: 400, body: { error: `${req.action} needs a follow_up` } };
     if (message.length > HANDOFF_MESSAGE_MAX) return { status: 400, body: { error: `the message is ${message.length} characters; keep it to ${HANDOFF_MESSAGE_MAX}` } };
+    if (req.action === "steer") {
+      if (own.status !== "running") {
+        return { status: 409, body: { error: TERMINAL.has(own.status) ? `that hand-off has ended (${own.status}); use continue to send it a follow-up` : `that hand-off is ${own.status}, not running a turn now; steer it once it runs, or stop it` } };
+      }
+      if (!(await deps.steer(own, message))) return { status: 409, body: { error: "its turn cannot take a message right now; try again shortly or stop it" } };
+      return { status: 200, body: { outcome: "steered", threadId: own.threadId } };
+    }
     if (!TERMINAL.has(own.status)) {
-      return { status: 409, body: { error: `that hand-off is still ${own.status}; send its teammate a message with coordinate_bots to change its course, or stop it` } };
+      return { status: 409, body: { error: `that hand-off is still ${own.status}; use steer to change its course while it runs, or stop it` } };
     }
     const openThere = () => deps.openIn(own.threadId).filter(other => other.botId === own.botId && !TERMINAL.has(other.status)).map(other => other.id);
     if (sending.has(own.threadId)) return { status: 409, body: { error: "a follow-up to that hand-off is being sent now" } };

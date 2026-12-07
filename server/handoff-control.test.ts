@@ -37,6 +37,8 @@ function world(script: Script = () => undefined) {
   const followUps: CoordinateBotsCall[] = [];
   let generation = "gen-1";
   const outsideThreads = new Set<string>();
+  const steered: Array<{ id: string; message: string }> = [];
+  let steerTakes = true;
   let handle = createHandoffControl();
   let afterEnqueue: ((requestId: string) => HandoffControlAnswer | undefined) | undefined;
   let beforeEnqueue: (() => void) | undefined;
@@ -45,6 +47,7 @@ function world(script: Script = () => undefined) {
     node: (id: string) => coordinator.node(id),
     name: (botId: string) => botId === "builder" ? "Builder" : undefined,
     stop: (id: string) => coordinator.stopHandoff(id),
+    steer: async (node: HandoffView, message: string) => { if (steerTakes) steered.push({ id: node.id, message }); return steerTakes; },
     openIn: (threadId: string) => coordinator.inThread(threadId, { open: true }),
     followUp: async (call: CoordinateBotsCall): Promise<HandoffControlAnswer> => {
       followUps.push(call);
@@ -62,13 +65,13 @@ function world(script: Script = () => undefined) {
   const control = (req: Parameters<typeof handle>[1]) => handle(deps(), req);
   const send = (target: RoomAddress, text: string, opts: { parentId?: string; from?: RoomAddress; fanOut?: string } = {}) =>
     coordinator.enqueue(opts.from ?? chief, "gen-1", opts.parentId, target, text, { rework: false, ...(opts.fanOut ? { fanOut: opts.fanOut } : {}) }).node;
-  const asChief = (action: "stop" | "continue", id: string, message?: string) =>
+  const asChief = (action: "steer" | "stop" | "continue", id: string, message?: string) =>
     control({ action, id, ...(message ? { message } : {}), senderId: chief.botId, fromThreadId: chief.threadId });
   const personAsks = (id: string, text: string) => {
     coordinator.beginTurn({ id, address: chief, brief: text, level: "ask", origin: { kind: "user", request: text } });
     generation = id;
   };
-  return { coordinator, runs, held, followUps, send, control, asChief, personAsks, markOutside: (threadId: string) => outsideThreads.add(threadId),
+  return { coordinator, runs, held, followUps, steered, refuseSteer: () => { steerTakes = false; }, send, control, asChief, personAsks, markOutside: (threadId: string) => outsideThreads.add(threadId),
     restartControl: () => { handle = createHandoffControl(); },
     failBeforeEnqueue: (error: Error | undefined) => { beforeEnqueue = error ? () => { throw error; } : undefined; },
     failAfterEnqueue: (answer: HandoffControlAnswer | undefined) => { afterEnqueue = answer ? () => answer : undefined; } };
@@ -127,11 +130,48 @@ describe("handoff control: stop", () => {
     const b = w.send(builder, "Build it");
     w.coordinator.tick();
     w.markOutside(chief.threadId);
-    for (const action of ["stop", "continue"] as const) {
+    for (const action of ["steer", "stop", "continue"] as const) {
       expect(await w.asChief(action, b.id, "Drop it")).toEqual({ status: 403, body: { error: "outside work stays here" } });
     }
     expect(w.coordinator.node(b.id)?.status).toBe("running");
     expect(w.followUps).toEqual([]);
+    expect(w.steered).toEqual([]);
+  });
+});
+
+describe("handoff control: steer", () => {
+  it("hands a correction to the running turn, which carries on with the same one result", async () => {
+    const w = world(() => "hold");
+    const b = w.send(builder, "Build it");
+    w.coordinator.tick();
+    expect(await w.asChief("steer", b.id, "Use semicolons, not commas")).toEqual({ status: 200, body: { outcome: "steered", threadId: builder.threadId } });
+    expect(w.steered).toEqual([{ id: b.id, message: "Use semicolons, not commas" }]);
+    expect(w.coordinator.node(b.id)?.status).toBe("running");
+    expect(w.followUps).toEqual([]);
+  });
+
+  it("needs words, a running turn, and an engine that takes them; an ended one is pointed at continue", async () => {
+    const w = world(node => node.botId === "builder" ? "hold" : undefined);
+    const queued = w.send(builder, "Build it");
+    expect((await w.asChief("steer", queued.id, "Faster")).body.error).toMatch(/queued, not running a turn now/);
+    w.coordinator.tick();
+    expect((await w.asChief("steer", queued.id)).status).toBe(400);
+    const t = w.send(tester, "Test it");
+    w.coordinator.tick(); await flush();
+    expect((await w.asChief("steer", t.id, "Also edge cases")).body.error).toContain("has ended (completed); use continue");
+    w.refuseSteer();
+    expect(await w.asChief("steer", queued.id, "Faster")).toEqual({ status: 409, body: { error: "its turn cannot take a message right now; try again shortly or stop it" } });
+    expect(w.steered).toEqual([]);
+  });
+
+  it("refuses a hand-off another conversation started or a teammate handed on", async () => {
+    const w = world(() => "hold");
+    const b = w.send(builder, "Build it");
+    w.coordinator.tick();
+    const deeper = w.send(tester, "Test it", { parentId: b.id, from: builder });
+    expect((await w.control({ action: "steer", id: b.id, message: "x", senderId: chief.botId, fromThreadId: "chief-other" })).status).toBe(404);
+    expect((await w.asChief("steer", deeper.id, "x")).status).toBe(404);
+    expect(w.steered).toEqual([]);
   });
 });
 
@@ -140,7 +180,7 @@ describe("handoff control: continue", () => {
     const w = world(node => node.botId === "builder" ? "hold" : undefined);
     const b = w.send(builder, "Build it");
     w.coordinator.tick();
-    expect((await w.asChief("continue", b.id, "Now add tests")).body.error).toMatch(/still running/);
+    expect((await w.asChief("continue", b.id, "Now add tests")).body.error).toMatch(/still running; use steer/);
     const t = w.send(tester, "Test it");
     w.coordinator.tick(); await flush();
     expect((await w.asChief("continue", t.id, "Now test CSV")).status).toBe(200);
