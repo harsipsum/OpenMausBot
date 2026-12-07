@@ -9,6 +9,10 @@ export interface SideTab {
   kind: "bot" | "group";
   ownerId: string;
   threadId: string;
+  /** Opened here by /side or /btw: closed unused, it is deleted. */
+  sideChat?: true;
+  /** Someone wrote in it since it opened. */
+  used?: true;
 }
 
 export interface SideChatState {
@@ -37,6 +41,20 @@ export const useSideChat = (): SideChatState => useSyncExternalStore(subscribe, 
 export const currentSideChat = get;
 
 const sameTab = (a: SideTab, b: SideTab) => a.kind === b.kind && a.ownerId === b.ownerId && a.threadId === b.threadId;
+
+/** Someone wrote in this side chat: closing it keeps it. */
+export function markSideTabUsed(threadId: string): void {
+  if (!current.tabs.some((tab) => tab.threadId === threadId && tab.sideChat && !tab.used)) return;
+  set({ ...current, tabs: current.tabs.map((tab) => tab.threadId === threadId ? { ...tab, used: true } : tab) });
+}
+
+const deleteSideChat = (tab: SideTab, dispatch: (action: Action) => void) => {
+  if (tab.kind !== "bot") return;
+  void api<{ bot?: BotAnnouncement }>(`/api/bots/${tab.ownerId}/tasks/${tab.threadId}`, { method: "DELETE" })
+    .then((result) => { if (result?.bot) dispatch({ type: "botPatched", bot: result.bot }); })
+    .catch(() => {});
+};
+const unusedSideChat = (tab: SideTab | undefined) => Boolean(tab?.sideChat && !tab.used);
 
 /** Puts a thread the panel shows into the tabs, after the others. */
 export function rememberSideTab(tab: SideTab): void {
@@ -72,10 +90,10 @@ export async function openSideChat({ botId, threadId, branchLeafId, text, dispat
       })
       : await api<{ bot?: BotAnnouncement; task: { threadId: string } }>(`/api/bots/${botId}/tasks`, { method: "POST", body: JSON.stringify({ select: false, sideChat: true }) });
     if (result.bot) dispatch({ type: "botPatched", bot: result.bot });
-    const tab: SideTab = { kind: "bot", ownerId: botId, threadId: result.task.threadId };
+    const said = text.trim();
+    const tab: SideTab = { kind: "bot", ownerId: botId, threadId: result.task.threadId, sideChat: true, ...(said ? { used: true as const } : {}) };
     set({ tabs: current.tabs.some((one) => sameTab(one, tab)) ? current.tabs : [...current.tabs, tab] });
     dispatch({ type: "openForkPanel", kind: "bot", ownerId: botId, threadId: tab.threadId, focusComposer: true });
-    const said = text.trim();
     if (said) dispatch({ type: "send", botId, text: said, threadId: tab.threadId });
     return true;
   } catch (error) {
@@ -101,10 +119,12 @@ export function sideChatUnused(task: Pick<Task, "sideOf" | "origin"> | undefined
 export function closeSideTab(tab: SideTab, { shown, unused, dispatch }: {
   /** The thread the panel shows now. */
   shown?: string;
-  unused: boolean;
+  /** What the shown thread's messages say; a tab in the background goes by whether anyone wrote in it since it opened. */
+  unused?: boolean;
   dispatch: (action: Action) => void;
 }): void {
   const index = current.tabs.findIndex((one) => sameTab(one, tab));
+  const drop = unused ?? unusedSideChat(current.tabs[index]);
   const tabs = current.tabs.filter((one) => !sameTab(one, tab));
   set({ ...current, tabs });
   if (shown === tab.threadId) {
@@ -112,20 +132,18 @@ export function closeSideTab(tab: SideTab, { shown, unused, dispatch }: {
     if (next) dispatch({ type: "openForkPanel", kind: next.kind, ownerId: next.ownerId, threadId: next.threadId });
     else dispatch({ type: "closeForkPanel" });
   }
-  if (unused && tab.kind === "bot") {
-    void api<{ bot?: BotAnnouncement }>(`/api/bots/${tab.ownerId}/tasks/${tab.threadId}`, { method: "DELETE" })
-      .then((result) => { if (result?.bot) dispatch({ type: "botPatched", bot: result.bot }); })
-      .catch(() => {});
-  }
+  if (drop) deleteSideChat(tab, dispatch);
 }
 
-/** Closes the panel and forgets its tabs. */
-export function closeSideTabs(dispatch: (action: Action) => void): void {
-  set({ ...current, tabs: [] });
-  dispatch({ type: "closeForkPanel" });
-}
-
-/** No tabs: the panel closed (by any of its close paths), and tests start here. */
-export function resetSideChat(): void {
+/** No tabs: the panel closed, by any of its close paths (its ×, Escape, another panel taking the side, a window too
+ * narrow for it); every side chat nobody wrote in goes with it. Without `dispatch` (tests), nothing is deleted. */
+export function resetSideChat(dispatch?: (action: Action) => void): void {
+  if (dispatch) for (const tab of current.tabs) if (unusedSideChat(tab)) deleteSideChat(tab, dispatch);
   set({ tabs: [] });
+}
+
+/** Closes the panel with all its tabs. */
+export function closeSideTabs(dispatch: (action: Action) => void): void {
+  resetSideChat(dispatch);
+  dispatch({ type: "closeForkPanel" });
 }
