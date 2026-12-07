@@ -108,19 +108,24 @@ export function contradictionPrompt(candidates: readonly MemoryEntryLine[]): str
 }
 
 export function parseContradictions(text: string, count: number): Contradiction[] {
+  return parseContradictionAnswer(text, count) ?? [];
+}
+
+/** Null when the answer is not the JSON object the prompt asks for: a parse failure, not "no contradictions". */
+export function parseContradictionAnswer(text: string, count: number): Contradiction[] | null {
   const trimmed = text.trim();
   const fenced = /```(?:json)?\s*([\s\S]*?)```/.exec(trimmed);
   const candidate = (fenced ? fenced[1] : trimmed).trim();
   const start = candidate.indexOf("{");
   const end = candidate.lastIndexOf("}");
-  if (start < 0 || end <= start) return [];
+  if (start < 0 || end <= start) return null;
   let parsed: { pairs?: unknown };
   try {
     parsed = JSON.parse(candidate.slice(start, end + 1)) as { pairs?: unknown };
   } catch {
-    return [];
+    return null;
   }
-  if (!Array.isArray(parsed.pairs)) return [];
+  if (!Array.isArray(parsed.pairs)) return null;
   const out: Contradiction[] = [];
   const seen = new Set<string>();
   for (const pair of parsed.pairs) {

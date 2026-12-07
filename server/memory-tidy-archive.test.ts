@@ -13,7 +13,7 @@ function archive(name: string, text: string) {
 
 function run(files: readonly ArchiveFile[], answers: string[], opts: Partial<ArchiveTidyInput> = {}) {
   const prompts: string[] = [];
-  const state: ArchiveTidyState = opts.state ?? { cursors: {}, checked: {}, sweeps: {} };
+  const state: ArchiveTidyState = opts.state ?? { cursors: {}, checked: {}, sweeps: {}, expected: {} };
   const input: ArchiveTidyInput = {
     today: TODAY, files, state, memory: () => "", checksLeft: 4, deadline: Date.now() + 60_000,
     ask: async (prompt) => { prompts.push(prompt); return answers.shift() ?? '{"pairs": []}'; },
@@ -95,6 +95,18 @@ describe("archive tidy", () => {
     const second = run([file], [], { state: first.state, memory });
     await second.done;
     expect(second.prompts[0]).toContain("Office is in Delhi");
+  });
+
+  it("starts the sweep again when the archive changed between two tidy-ups, and keeps its place on an answer it cannot read", async () => {
+    const file = archive("archive.md", `${Array.from({ length: ARCHIVE_CHECK_ENTRIES + 5 }, (_, n) => entry(n, `Visited museum ${n}`)).join("\n")}\n`);
+    const first = run([file], []);
+    await first.done;
+    expect(first.state.cursors["archive.md"]).toBe(ARCHIVE_CHECK_ENTRIES);
+    file.text = file.text.replace("Visited museum 0 ", "Visited the museum 0 ");
+    const second = run([file], ["not json"], { state: first.state });
+    expect(await second.done).toMatchObject({ deferredChecks: 1 });
+    expect(second.prompts[0]).toMatch(/^\[0\] \(2026-08-01\) Visited the museum 0$/m);
+    expect(second.state.cursors["archive.md"] ?? 0).toBe(0);
   });
 
   it("never overwrites an archive that changed while it waited to write", async () => {

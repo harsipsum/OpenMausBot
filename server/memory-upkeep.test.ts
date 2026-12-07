@@ -678,6 +678,7 @@ describe("the upkeep loop", () => {
     writeMemoryFile(BOT.id, "- 2026-09-20 · Office is in Mumbai\n");
     for (const name of ["a", "b", "c", "d"]) writeMemoryTopic(BOT.id, `${name}.md`, `- 2026-09-01 · ${name} one\n- 2026-09-02 · ${name} two\n`);
     writeMemoryTopic(BOT.id, "archive.md", "- 2026-08-01 · Office is in Pune · moved 2026-09-01\n");
+    answers.push('{"pairs": []}');
     const report = await upkeep().tidy(BOT.id);
     expect(report).toMatchObject({ topicChecks: 4, topicsDeferred: 0, archiveChecks: 1, archiveDeferred: 0 });
   });

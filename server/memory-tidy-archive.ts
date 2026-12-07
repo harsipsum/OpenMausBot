@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
 import { isRetired, type MemoryEntryLine } from "./memory-entries.ts";
-import { applyTidy, contradictionBudget, contradictionCandidates, contradictionPrompt, parseContradictions, planChanges, PROMPT_ENTRIES, type Contradiction, type TidyPlan } from "./memory-tidy.ts";
+import { applyTidy, contradictionBudget, contradictionCandidates, contradictionPrompt, parseContradictionAnswer, planChanges, PROMPT_ENTRIES, type Contradiction, type TidyPlan } from "./memory-tidy.ts";
 import { recordMemoryChange } from "./memory-journal.ts";
 import { archiveFiles, writeMemoryTopic, type ArchiveFile } from "./workspace.ts";
 
@@ -15,6 +15,8 @@ export interface ArchiveTidyState {
   checked: Record<string, string>;
   /** Per archive file: MEMORY.md when the current sweep began; a sweep counts as complete only against that MEMORY.md. */
   sweeps: Record<string, string>;
+  /** Per archive file: the archive as the last window left it; any other change restarts the sweep from its start. */
+  expected: Record<string, string>;
 }
 
 export interface ArchiveTidyInput {
@@ -63,6 +65,7 @@ export function archivePlan(pairs: readonly Contradiction[], listed: readonly Me
 }
 
 export interface SavedArchiveTidy {
+  archiveExpected?: Record<string, string>;
   archiveCursors?: Record<string, number>;
   archiveChecks?: Record<string, string>;
   archiveSweeps?: Record<string, string>;
@@ -75,6 +78,7 @@ export function savedArchiveState(state: ArchiveTidyState): SavedArchiveTidy {
     archiveCursors: kept(Object.entries(state.cursors).filter(([, cursor]) => cursor > 0)),
     archiveChecks: kept(Object.entries(state.checked)),
     archiveSweeps: kept(Object.entries(state.sweeps).filter(([name]) => (state.cursors[name] ?? 0) > 0)),
+    archiveExpected: kept(Object.entries(state.expected).filter(([name]) => (state.cursors[name] ?? 0) > 0)),
   };
 }
 
@@ -86,7 +90,7 @@ export const ARCHIVE_CHECKS_PER_TIDY = 1;
 /** A tidy-up's archive check for one bot, from the state it saved last time; the state to save next. Every strike is
  * journaled as a tidy-up change, so it can be undone. */
 export async function tidyArchiveOnce(botId: string, saved: SavedArchiveTidy | undefined, input: Pick<ArchiveTidyInput, "today" | "memory" | "ask" | "stopped" | "locked"> & { timeoutMs: number }): Promise<{ report: ArchiveTidyReport; saved: SavedArchiveTidy }> {
-  const state: ArchiveTidyState = { cursors: { ...saved?.archiveCursors }, checked: { ...saved?.archiveChecks }, sweeps: { ...saved?.archiveSweeps } };
+  const state: ArchiveTidyState = { cursors: { ...saved?.archiveCursors }, checked: { ...saved?.archiveChecks }, sweeps: { ...saved?.archiveSweeps }, expected: { ...saved?.archiveExpected } };
   const save = (file: ArchiveFile, text: string, before: string) => {
     writeMemoryTopic(botId, file.name, text);
     recordMemoryChange(botId, { path: `memory/${file.name}`, actor: "upkeep", via: "tidy", before, after: file.read() });
@@ -108,7 +112,9 @@ export async function tidyArchive(input: ArchiveTidyInput): Promise<ArchiveTidyR
     const memory = input.memory();
     const archived = contradictionCandidates(before, today).filter((entry) => !isRetired(entry));
     const notebook = contradictionCandidates(memory, today);
-    const cursor = state.cursors[file.name] ?? 0;
+    const saved = state.cursors[file.name] ?? 0;
+    const cursor = saved > 0 && state.expected[file.name] !== fingerprint(file.name, before, "") ? 0 : saved;
+    if (cursor !== saved) state.cursors[file.name] = 0;
     if (!archived.length || archived.length + notebook.length < 2 || (cursor === 0 && state.checked[file.name] === fingerprint(file.name, before, memory))) continue;
     const remaining = input.deadline - Date.now();
     if (report.checks >= input.checksLeft || remaining <= 0) {
@@ -127,7 +133,12 @@ export async function tidyArchive(input: ArchiveTidyInput): Promise<ArchiveTidyR
       continue;
     }
     report.answered = true;
-    const plan = archivePlan(parseContradictions(answer, listed.length), listed, window.length);
+    const pairs = parseContradictionAnswer(answer, listed.length);
+    if (pairs === null) {
+      report.deferredChecks++;
+      continue;
+    }
+    const plan = archivePlan(pairs, listed, window.length);
     let after = before;
     if (planChanges(plan)) {
       const text = applyTidy(before, plan, today).text;
@@ -148,6 +159,7 @@ export async function tidyArchive(input: ArchiveTidyInput): Promise<ArchiveTidyR
     const gone = plan.superseded.filter((entry) => !entry.remainder).length;
     const next = start + window.length - gone;
     state.cursors[file.name] = next >= archived.length - gone ? 0 : next;
+    state.expected[file.name] = fingerprint(file.name, after, "");
     if (state.cursors[file.name] === 0 && state.sweeps[file.name] === fingerprint("", "", memory)) state.checked[file.name] = fingerprint(file.name, after, memory);
   }
   return report;

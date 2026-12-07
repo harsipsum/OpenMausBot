@@ -125,6 +125,7 @@ interface UpkeepState {
     archiveCursors?: SavedArchiveTidy["archiveCursors"];
     archiveChecks?: SavedArchiveTidy["archiveChecks"];
     archiveSweeps?: SavedArchiveTidy["archiveSweeps"];
+    archiveExpected?: SavedArchiveTidy["archiveExpected"];
     lastDream?: DreamReport;
     lastModel?: MemoryModelRun;
     /** The last time a dream's model call answered: the next dream reads the chats after it. */
