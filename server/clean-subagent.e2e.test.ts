@@ -5,7 +5,8 @@
 // Both name the thread that opened them, so the child says "Subagent of"
 // and the opener can steer it. Nothing here touches a person's OpenMausBot.
 import { spawn } from "node:child_process";
-import { existsSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { join } from "node:path";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
 import { waitForExit } from "./testing/cleanup.ts";
@@ -94,17 +95,25 @@ it("opens a clean subagent that loads only its message, and a self thread that i
     expect(opened.spawn).toBe(true);
     expect(opened.turnId).toBeTruthy();
 
-    // From inside the clean thread, memory is refused in words the model reads.
+    // The engine loads nothing of the bot or this computer: no settings sources, no skills folder, no bot settings, and a
+    // private empty folder of its own with no skill links.
+    const argv = (cleanTurn as unknown as { argv: string[] }).argv, cwd = (cleanTurn as unknown as { cwd: string }).cwd;
+    expect(argv[argv.indexOf("--setting-sources") + 1]).toBe("");
+    expect(argv).not.toContain("--add-dir");
+    expect(existsSync(join(cwd, ".claude"))).toBe(false);
+    expect(readdirSync(cwd)).toEqual([]);
+    expect(cwd).not.toBe((parentTurn as unknown as { cwd: string }).cwd);
+
+    // From inside the clean thread, only the leaf tools are listed, and the bot's own are refused in words the model reads.
     await withServer(cleanTurn.mcpConfig.mcpServers.agents!, async (ask) => {
-      const saved = await call(ask, "memory_update", { action: "append", text: "The user likes ships." });
-      expect(saved.result?.isError).toBe(true);
-      expect(textOf(saved)).toContain("clean subagent thread");
-      const nested = await call(ask, "start_thread", { title: "Nested", message: "x" });
-      expect(nested.result?.isError).toBe(true);
-      expect(textOf(nested)).toContain("can't open threads");
-      const handed = await call(ask, "coordinate_bots", { bot_ids: [bot.id], message: "Help me." });
-      expect(handed.result?.isError).toBe(true);
-      expect(textOf(handed)).toContain("hand out work");
+      const listed = ((await ask("tools/list")).result as unknown as { tools: Array<{ name: string }> }).tools.map((tool) => tool.name);
+      expect(listed).toContain("attach_file");
+      for (const name of ["memory_update", "session_search", "start_thread", "coordinate_bots", "post_to_room", "list_bots", "trigger", "wait_until"]) expect(listed).not.toContain(name);
+      // Called anyway, they fail: the catalog has no such tool, and the server refuses its route (clean-subagent.test.ts).
+      for (const [name, args] of [["session_search", { query: "ships" }], ["memory_update", { action: "append", text: "The user likes ships." }], ["start_thread", { title: "Nested", message: "x" }], ["coordinate_bots", { bot_ids: [bot.id], message: "Help me." }]] as const) {
+        const answer = await call(ask, name, args);
+        expect(answer.result?.isError === true || Boolean(answer.error), name).toBe(true);
+      }
     });
 
     // The self thread carries the bot's soul and names its opener too.

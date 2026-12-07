@@ -538,6 +538,8 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
             command: server.command, args: server.args, env_vars: Object.keys(server.env), env: {}, default_tools_approval_mode: selectedApprovals.get(name) ?? "prompt",
           }]),
         ) } };
+        // A clean subagent reads no AGENTS.md: its whole context is the message it was handed.
+        if (turn.cleanContext) threadConfig.config = { ...threadConfig.config, project_doc_max_bytes: 0 };
 
         const commandCwd = permissionLaunchCwd(turn.cwd ?? homedir());
         // A plan login reaches its process through this turn's token or bridge, which end with the turn.

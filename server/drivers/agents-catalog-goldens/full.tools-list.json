@@ -574,7 +574,7 @@
               "self",
               "clean"
             ],
-            "description": "clean: a fresh subagent that sees only the message, not your memory, instructions or history. Default self: you."
+            "description": "clean: a fresh subagent that sees only the message, not your memory or history; it reports back here. Default self: you."
           }
         },
         "required": [

@@ -364,10 +364,9 @@ export function mentionPrompt(tagged: ReadonlyArray<{ id: string; name: string }
 /** start_thread context "clean": who a clean subagent is, in place of the bot's identity and SOUL.md. */
 export const CLEAN_SUBAGENT_PERSONA = "You are a clean subagent in OpenMausBot. The message you receive is your entire context: you have none of your bot's instructions, memory, skills or earlier conversations. Do the task it gives and end with a clear result.";
 
-/** What a clean subagent's prompt keeps: how its tools and computer work, who is speaking, credentials and the access level,
- * and the person's rules for every bot (always sent). Its bot's identity, soul, memory, skills, recall, recent work,
- * people and team context stay out, so the message is its whole context. */
+/** What a clean subagent's prompt keeps: how its shell, computer and leaf tools work, and the person's rules for every bot
+ * (always sent). Its bot's identity, soul, memory, skills, recall, recent work, files, folders, connected apps, people and
+ * team context stay out, so the message is its whole context. */
 export const CLEAN_SUBAGENT_PARTS: ReadonlySet<string> = new Set([
-  "files", "shell", "computer", "team-computer", "plan", "cloud-home", "composio", "mcp", "to-connect", "browser", "data", "email",
-  "credential", "just-do-it", "tool-cues", "webhook",
+  "shell", "computer", "plan", "cloud-home", "just-do-it", "tool-cues",
 ]);

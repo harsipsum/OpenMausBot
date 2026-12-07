@@ -763,8 +763,10 @@ const support = (
       env.OPENCODE_DISABLE_CLAUDE_CODE_PROMPT = "1";
     },
     spawnFingerprint: (env, config) => openCodeSpawnFingerprint(env, config.cli),
-    applyTurnEnv: (env, { fullAuto, botId, cwd }) => {
+    applyTurnEnv: (env, { fullAuto, botId, cwd, cleanContext }) => {
       if (openMausOwnsWorkingFolder(cwd)) env.OPENCODE_DISABLE_PROJECT_CONFIG = "1";
+      // A clean subagent takes nothing of this computer's Claude Code setup either, skills included.
+      if (cleanContext) env.OPENCODE_DISABLE_CLAUDE_CODE = "1";
       if (!fullAuto) {
         allowOwnedDirectories(env, botId, cwd);
         return;

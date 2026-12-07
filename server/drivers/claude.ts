@@ -718,7 +718,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
       }
       // Without these every turn gets this machine's MCP servers, connectors, skills, hooks and CLAUDE.md (one desktop: 407 tools, ~10k tokens).
       const strictMcpConfig = isolated && !turn.mcpFromUserConfig && claudeCliSupports(turnCliVersion, "--strict-mcp-config");
-      const additionalDirectories = isolated && turn.userSkillsDir && !shellOff(turn) ? [turn.userSkillsDir] : [];
+      const additionalDirectories = isolated && turn.userSkillsDir && !shellOff(turn) && !turn.cleanContext ? [turn.userSkillsDir] : [];
       const compactWindow = autoCompactWindow(turnEnvironment, injected.model);
       const passedAutocompact = Boolean(compactWindow) && ownCli && cliHasAutocompact === true; if (compactWindow && passedAutocompact) extraArgs.autocompact = compactWindow;
       // A resumed session keeps the recorded system prompt unless the CLI renders it fresh, so every turn refreshes it.
@@ -847,7 +847,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
       // Approvals and browser credentials expire at the turn boundary; native background workers and cron jobs must not outlive it.
       env.CLAUDE_CODE_DISABLE_BACKGROUND_TASKS = env.CLAUDE_CODE_DISABLE_CRON = "1";
       // Never for a guest: restricted mode leaves project settings out, and a hook is a command. The MCP output limit comes after, so one the bot set there is kept.
-      const botSettings = shellOff(turn) ? {} : botSettingsFor(turn.botSettingsFile, cwd, env); limitUngatedOutput(env, mcpServers, botOwned, turn.integrations?.customResultBudgets, (botSettings.env as Record<string, unknown> | undefined)?.MAX_MCP_OUTPUT_TOKENS ?? (shellOff(turn) ? undefined : folderSettingsEnv(cwd, "MAX_MCP_OUTPUT_TOKENS", projectSettingsOnly)));
+      const botSettings = shellOff(turn) || turn.cleanContext ? {} : botSettingsFor(turn.botSettingsFile, cwd, env); limitUngatedOutput(env, mcpServers, botOwned, turn.integrations?.customResultBudgets, (botSettings.env as Record<string, unknown> | undefined)?.MAX_MCP_OUTPUT_TOKENS ?? (shellOff(turn) ? undefined : folderSettingsEnv(cwd, "MAX_MCP_OUTPUT_TOKENS", projectSettingsOnly)));
       const settings = withBotSettings(botSettings, own);
       const commandCwd = permissionLaunchCwd(cwd);
       const executable = launchCli ?? executableFor(turnEnvironment);
@@ -862,7 +862,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
         ...(disallowed.length ? { disallowedTools: disallowed } : {}),
         allowedTools: [...allowed],
         ...(strictMcpConfig ? { strictMcpConfig: true } : {}),
-        ...(projectSettingsOnly ? { settingSources: ["project"] } : {}),
+        ...(turn.cleanContext && claudeCliSupports(turnCliVersion, "--setting-sources") ? { settingSources: [] } : projectSettingsOnly ? { settingSources: ["project"] } : {}),
         ...(additionalDirectories.length ? { additionalDirectories } : {}),
         ...(injected.model ? { model: injected.model } : {}),
         ...(turn.effort ? { effort: turn.effort as ClaudeQueryOptions["effort"] } : {}),
