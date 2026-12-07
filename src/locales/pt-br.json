@@ -13567,7 +13567,7 @@
   "subagent.onMachine": "em {machine}",
   "subagent.openFull": "Abrir {title}",
   "subagent.openSide": "Abrir {title} ao lado deste chat",
-  "subagent.summary.needsYou": "{count} precisa de você",
+  "subagent.summary.needsYou": "{count} esperando por você",
   "subagent.summary.failed": "{count} falhou",
   "subagent.summary.offline": "{count} offline",
   "subagent.summary.working": "{count} trabalhando",

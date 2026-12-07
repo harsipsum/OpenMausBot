@@ -105,7 +105,7 @@ describe("subagent rows", () => {
   });
 
   it("puts what needs a person first and stops the clock when every child ended", () => {
-    expect(batchSummary([{ state: "working" }, { state: "waiting" }, { state: "failed" }])).toBe("1 needs you · 1 failed · 1 working");
+    expect(batchSummary([{ state: "working" }, { state: "waiting" }, { state: "failed" }])).toBe("1 waiting on you · 1 failed · 1 working");
     expect(batchSummary([{ state: "done" }, { state: "done" }])).toBe("All done");
     expect(childState({ handoff: { id: "h", state: "waiting", at: 1 } }, { busy: true })).toBe("waiting");
     expect(childState({}, { busy: true, machine: { id: "ks", name: "ks-game", online: false } })).toBe("offline");
