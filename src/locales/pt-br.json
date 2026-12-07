@@ -13609,5 +13609,9 @@
   "lineage.cleanSubagentOf": "Subagente limpo de",
   "lineage.handoffFrom": "Repassado por",
   "lineage.onMachine": "{title} em {machine}",
-  "lineage.openParent": "Abrir {title}"
+  "lineage.openParent": "Abrir {title}",
+  "sideChat.title": "Chat paralelo",
+  "sideChat.tabs": "Conversas abertas ao lado deste chat",
+  "sideChat.closeTab": "Fechar {title}",
+  "subagent.openSide": "Abrir {title} ao lado deste chat"
 }

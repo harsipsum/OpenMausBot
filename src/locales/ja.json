@@ -13347,5 +13347,9 @@
   "lineage.cleanSubagentOf": "クリーンなサブエージェントの元:",
   "lineage.handoffFrom": "引き継ぎ元:",
   "lineage.onMachine": "{machine} 上の {title}",
-  "lineage.openParent": "{title} を開く"
+  "lineage.openParent": "{title} を開く",
+  "sideChat.title": "サイドチャット",
+  "sideChat.tabs": "このチャットの横で開いているスレッド",
+  "sideChat.closeTab": "{title} を閉じる",
+  "subagent.openSide": "{title} をこのチャットの横に開く"
 }

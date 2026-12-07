@@ -13,6 +13,7 @@ vi.mock("@/lib/thread-preferences", () => ({ useShowThreads: () => true }));
 
 import { batchSummary, childState, childView, elapsedText, spawnBatch, SubagentRow } from "./SubagentRow";
 import { OpenExchangeContext } from "./HandoffExchange";
+import { currentSideChat, resetSideChat } from "@/state/side-chat";
 
 const ENGINE = "claude-main";
 const NOW = 1_800_000_000_000;
@@ -31,6 +32,7 @@ describe("subagent rows", () => {
     vi.useFakeTimers({ now: NOW, toFake: ["Date", "setInterval", "clearInterval"] });
     store.dispatch.mockClear();
     openThread.mockClear();
+    resetSideChat();
     store.state = {
       instances: [{ instanceId: ENGINE, driverKind: "claude", name: "Claude", models: { default: "opus", options: [{ id: "opus", label: "Opus 5.5" }] } }],
       bots: [{ id: "mochi", name: "Mochi", color: "blue", threadId: "main", modelSelection: { instanceId: ENGINE, model: "opus" }, messages: [],
@@ -84,12 +86,22 @@ describe("subagent rows", () => {
     expect(rows[1]!.getAttribute("title")).toContain("Opus 5.5");
   });
 
-  it("opens a child's thread in full from a real button", () => {
+  it("opens a child beside the chat from its arrow and in full from its body", () => {
     render([child("a", "turn-1")]);
-    const full = container.querySelector<HTMLButtonElement>('[data-subagent-open="full"]')!;
-    expect([full.tagName, full.getAttribute("aria-label")]).toEqual(["BUTTON", "Open Job a"]);
-    flushSync(() => full.click());
+    flushSync(() => container.querySelector<HTMLButtonElement>('[data-subagent-open="side"]')!.click());
+    expect(store.dispatch).toHaveBeenCalledWith({ type: "openForkPanel", kind: "bot", ownerId: "mochi", threadId: "t-a" });
+    expect(currentSideChat().tabs).toEqual([{ kind: "bot", ownerId: "mochi", threadId: "t-a" }]);
+    expect(openThread).not.toHaveBeenCalled();
+    flushSync(() => container.querySelector<HTMLButtonElement>('[data-subagent-open="full"]')!.click());
     expect(openThread).toHaveBeenCalledWith(store.dispatch, { botId: "mochi", threadId: "t-a" }, expect.anything(), true);
+  });
+
+  it("is two real buttons per child, so Tab reaches both and Enter opens each", () => {
+    render([child("a", "turn-1")]);
+    const [full, side] = [...container.querySelectorAll<HTMLButtonElement>("[data-subagent-open]")];
+    expect([full!.tagName, side!.tagName]).toEqual(["BUTTON", "BUTTON"]);
+    expect(full!.getAttribute("aria-label")).toBe("Open Job a");
+    expect(side!.getAttribute("aria-label")).toBe("Open Job a beside this chat");
   });
 
   it("puts what needs a person first and stops the clock when every child ended", () => {
@@ -121,6 +133,15 @@ describe("subagent rows", () => {
     expect(childView(ended, { busy: false, updatedAt: NOW }).endedAt).toBe(first);
     render([child("c", "turn-3"), child("d", "turn-3", { threadRef: { botId: "mochi", threadId: "t-c", title: "Again" }, tool: { name: "start_thread", ok: false } as Message["tool"] })]);
     expect(container.querySelector("[data-subagent-summary]")!.className).toContain("text-danger");
+  });
+
+  it("has no arrow where nothing fits beside the chat, so a phone never gets a side tab", () => {
+    vi.spyOn(window, "matchMedia").mockImplementation((media) => ({ matches: false, media, addEventListener() {}, removeEventListener() {} }) as never);
+    render([child("a", "turn-1")]);
+    expect(container.querySelector("[data-subagent-open='side']")).toBeNull();
+    expect(container.querySelector("[data-subagent-open='full']")).not.toBeNull();
+    expect(currentSideChat().tabs).toEqual([]);
+    vi.restoreAllMocks();
   });
 
   it("opens a teammate's hand-off as its exchange in place, from inside the row", () => {

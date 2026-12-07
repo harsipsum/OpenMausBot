@@ -2496,5 +2496,9 @@
   "lineage.cleanSubagentOf": "زیرعامل پاکِ",
   "lineage.handoffFrom": "واگذارشده از",
   "lineage.onMachine": "{title} روی {machine}",
-  "lineage.openParent": "باز کردن {title}"
+  "lineage.openParent": "باز کردن {title}",
+  "sideChat.title": "گفت‌وگوی کناری",
+  "sideChat.tabs": "رشته‌های باز در کنار این گفت‌وگو",
+  "sideChat.closeTab": "بستن {title}",
+  "subagent.openSide": "باز کردن {title} کنار این گفت‌وگو"
 }

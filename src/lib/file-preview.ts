@@ -1,8 +1,8 @@
 import { useCallback, useRef, useSyncExternalStore } from "react";
 
 import { useOptionalStoreRef } from "@/state/store-ref";
-import { closeAppPreview } from "./app-preview";
 import { closeSidePanels } from "./page-open";
+import { onSideClaimed } from "./side-panels";
 import { closeRoomPanel } from "./room-panel";
 import { SIDEBAR_AND_PANEL_FIT } from "./use-media-query";
 
@@ -38,6 +38,7 @@ export function openFilePreview(preview: FilePreview): void {
   set({ ...preview });
 }
 export const closeFilePreview = (): void => set(null);
+onSideClaimed("file", closeFilePreview);
 
 /** The chat moved from one conversation to another: keeps the open file for the one it left, and shows the one the
  * other had open when the person left it, if any and if `show`; otherwise that one stays kept for a later return. */
@@ -77,8 +78,7 @@ export function useFileBesideChat(): (preview: FilePreview) => boolean {
   return useCallback((preview: FilePreview) => {
     const app = latest.current;
     if (!app || !opensBesideChat(preview.opener)) return false;
-    closeSidePanels(app.dispatch);
-    closeAppPreview();
+    closeSidePanels(app.dispatch, "file");
     closeRoomPanel();
     openFilePreview(preview);
     return true;

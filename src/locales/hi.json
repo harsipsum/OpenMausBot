@@ -4643,5 +4643,9 @@
   "lineage.cleanSubagentOf": "इसका साफ़ सबएजेंट:",
   "lineage.handoffFrom": "इससे सौंपा गया:",
   "lineage.onMachine": "{machine} पर {title}",
-  "lineage.openParent": "{title} खोलें"
+  "lineage.openParent": "{title} खोलें",
+  "sideChat.title": "साइड चैट",
+  "sideChat.tabs": "इस चैट के पास खुले थ्रेड",
+  "sideChat.closeTab": "{title} बंद करें",
+  "subagent.openSide": "{title} को इस चैट के पास खोलें"
 }

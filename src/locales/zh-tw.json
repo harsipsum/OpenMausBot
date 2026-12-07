@@ -13586,5 +13586,9 @@
   "lineage.cleanSubagentOf": "乾淨子代理來自",
   "lineage.handoffFrom": "交接自",
   "lineage.onMachine": "{machine} 上的 {title}",
-  "lineage.openParent": "開啟 {title}"
+  "lineage.openParent": "開啟 {title}",
+  "sideChat.title": "側邊聊天",
+  "sideChat.tabs": "在此聊天旁開啟的討論串",
+  "sideChat.closeTab": "關閉 {title}",
+  "subagent.openSide": "在此聊天旁開啟 {title}"
 }

@@ -12865,5 +12865,9 @@
   "lineage.cleanSubagentOf": "干净子代理来自",
   "lineage.handoffFrom": "交接自",
   "lineage.onMachine": "{machine} 上的 {title}",
-  "lineage.openParent": "打开 {title}"
+  "lineage.openParent": "打开 {title}",
+  "sideChat.title": "侧边聊天",
+  "sideChat.tabs": "在此聊天旁打开的话题",
+  "sideChat.closeTab": "关闭 {title}",
+  "subagent.openSide": "在此聊天旁打开 {title}"
 }

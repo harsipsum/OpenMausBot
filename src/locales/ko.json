@@ -8581,5 +8581,9 @@
   "lineage.cleanSubagentOf": "깨끗한 하위 에이전트 원본:",
   "lineage.handoffFrom": "인계한 곳:",
   "lineage.onMachine": "{machine}의 {title}",
-  "lineage.openParent": "{title} 열기"
+  "lineage.openParent": "{title} 열기",
+  "sideChat.title": "사이드 채팅",
+  "sideChat.tabs": "이 채팅 옆에 열린 스레드",
+  "sideChat.closeTab": "{title} 닫기",
+  "subagent.openSide": "{title}을(를) 이 채팅 옆에 열기"
 }

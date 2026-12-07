@@ -12884,5 +12884,9 @@
   "lineage.cleanSubagentOf": "เอเจนต์ย่อยแบบสะอาดของ",
   "lineage.handoffFrom": "ส่งต่อจาก",
   "lineage.onMachine": "{title} บน {machine}",
-  "lineage.openParent": "เปิด {title}"
+  "lineage.openParent": "เปิด {title}",
+  "sideChat.title": "แชทข้าง",
+  "sideChat.tabs": "เธรดที่เปิดข้างแชทนี้",
+  "sideChat.closeTab": "ปิด {title}",
+  "subagent.openSide": "เปิด {title} ข้างแชทนี้"
 }

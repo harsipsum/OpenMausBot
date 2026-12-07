@@ -7037,5 +7037,9 @@
   "lineage.cleanSubagentOf": "Tác tử con sạch của",
   "lineage.handoffFrom": "Bàn giao từ",
   "lineage.onMachine": "{title} trên {machine}",
-  "lineage.openParent": "Mở {title}"
+  "lineage.openParent": "Mở {title}",
+  "sideChat.title": "Trò chuyện phụ",
+  "sideChat.tabs": "Các luồng mở bên cạnh cuộc trò chuyện này",
+  "sideChat.closeTab": "Đóng {title}",
+  "subagent.openSide": "Mở {title} bên cạnh cuộc trò chuyện này"
 }

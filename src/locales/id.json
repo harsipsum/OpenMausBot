@@ -13177,5 +13177,9 @@
   "lineage.cleanSubagentOf": "Subagen bersih dari",
   "lineage.handoffFrom": "Serah terima dari",
   "lineage.onMachine": "{title} di {machine}",
-  "lineage.openParent": "Buka {title}"
+  "lineage.openParent": "Buka {title}",
+  "sideChat.title": "Obrolan samping",
+  "sideChat.tabs": "Utas yang terbuka di samping obrolan ini",
+  "sideChat.closeTab": "Tutup {title}",
+  "subagent.openSide": "Buka {title} di samping obrolan ini"
 }

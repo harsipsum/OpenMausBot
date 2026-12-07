@@ -1,10 +1,12 @@
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { createContext, use, useEffect, useState } from "react";
 import type { HandoffState } from "../../shared/handoff-status";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { useShowThreads } from "@/lib/thread-preferences";
+import { SIDEBAR_INLINE, useMediaQuery } from "@/lib/use-media-query";
+import { rememberSideTab } from "@/state/side-chat";
 import type { Bot, InstanceInfo, Message, Task } from "@/state/store";
 import { useStoreRef } from "@/state/store-ref";
 import { useStoreSelector } from "@/state/store-select";
@@ -160,15 +162,20 @@ function useChildren(messages: readonly Message[]): { children: ChildView[]; loo
     && a.looks.every((look, i) => look.bot === b.looks[i]!.bot && look.model?.label === b.looks[i]!.model?.label && look.model?.instance === b.looks[i]!.model?.instance));
 }
 
-/** One child: it opens its thread in full (a teammate's hand-off: its exchange in place). */
+/** One child: the body opens its thread in full (a teammate's hand-off: its exchange in place), the arrow opens it beside
+ * this chat (T3's side panel). Where nothing fits beside the chat, there is no arrow. */
 function ChildRow({ child, look, now, exchange }: { child: ChildView; look: ChildLook; now: number; exchange: HandoffExchange | null }) {
   const store = useStoreRef();
   const showThreads = useShowThreads();
-  const openExchange = use(OpenExchangeContext);
+  const openExchange = use(OpenExchangeContext), beside = useMediaQuery(SIDEBAR_INLINE, false);
   const status = t(STATE_TEXT[child.state]);
   const time = elapsedText(childTime(child, now));
   const tip = [child.title, look.model ? botModelDescription(look.model) : look.bot?.name, child.machine ? t("subagent.onMachine", { machine: child.machine }) : "", status, time].filter(Boolean).join(" · ");
   const openFull = () => openThread(store.dispatch, { botId: child.botId, threadId: child.threadId }, store.state(), showThreads);
+  const openSide = () => {
+    rememberSideTab({ kind: "bot", ownerId: child.botId, threadId: child.threadId });
+    store.dispatch({ type: "openForkPanel", kind: "bot", ownerId: child.botId, threadId: child.threadId });
+  };
   return (
     <div data-subagent-child={child.threadId} data-state={child.state} title={tip}
       className="group/child flex min-w-0 items-center gap-1 rounded-lg transition-colors duration-150 hover:bg-raised motion-reduce:transition-none">
@@ -188,6 +195,10 @@ function ChildRow({ child, look, now, exchange }: { child: ChildView; look: Chil
         </span>
         <span data-subagent-time="" className="shrink-0 text-[12px] tabular-nums text-ink-tertiary">{time}</span>
       </button>
+      {beside && <button type="button" data-subagent-open="side" onClick={openSide} aria-label={t("subagent.openSide", { title: child.title })} title={t("subagent.openSide", { title: child.title })}
+        className="ui-icon-button shrink-0 text-ink-tertiary group-hover/child:text-ink">
+        <ChevronRight size={15} aria-hidden="true" className="rtl:rotate-180" />
+      </button>}
     </div>
   );
 }

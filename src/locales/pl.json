@@ -8057,5 +8057,9 @@
   "lineage.cleanSubagentOf": "Czysty subagent dla",
   "lineage.handoffFrom": "Przekazanie od",
   "lineage.onMachine": "{title} na {machine}",
-  "lineage.openParent": "Otwórz {title}"
+  "lineage.openParent": "Otwórz {title}",
+  "sideChat.title": "Czat boczny",
+  "sideChat.tabs": "Wątki otwarte obok tego czatu",
+  "sideChat.closeTab": "Zamknij {title}",
+  "subagent.openSide": "Otwórz {title} obok tego czatu"
 }

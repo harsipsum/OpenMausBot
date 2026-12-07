@@ -6857,5 +6857,9 @@
   "lineage.cleanSubagentOf": "Temiz alt ajanı:",
   "lineage.handoffFrom": "Devreden:",
   "lineage.onMachine": "{machine} üzerinde {title}",
-  "lineage.openParent": "{title} aç"
+  "lineage.openParent": "{title} aç",
+  "sideChat.title": "Yan sohbet",
+  "sideChat.tabs": "Bu sohbetin yanında açık başlıklar",
+  "sideChat.closeTab": "{title} kapat",
+  "subagent.openSide": "{title} bu sohbetin yanında aç"
 }

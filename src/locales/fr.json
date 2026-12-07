@@ -4785,5 +4785,9 @@
   "lineage.cleanSubagentOf": "Sous-agent vierge de",
   "lineage.handoffFrom": "Passage de relais de",
   "lineage.onMachine": "{title} sur {machine}",
-  "lineage.openParent": "Ouvrir {title}"
+  "lineage.openParent": "Ouvrir {title}",
+  "sideChat.title": "Discussion annexe",
+  "sideChat.tabs": "Fils ouverts à côté de cette discussion",
+  "sideChat.closeTab": "Fermer {title}",
+  "subagent.openSide": "Ouvrir {title} à côté de cette discussion"
 }

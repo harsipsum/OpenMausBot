@@ -8111,5 +8111,9 @@
   "lineage.cleanSubagentOf": "Чистый субагент для",
   "lineage.handoffFrom": "Передано от",
   "lineage.onMachine": "{title} на {machine}",
-  "lineage.openParent": "Открыть {title}"
+  "lineage.openParent": "Открыть {title}",
+  "sideChat.title": "Боковой чат",
+  "sideChat.tabs": "Ветки, открытые рядом с этим чатом",
+  "sideChat.closeTab": "Закрыть {title}",
+  "subagent.openSide": "Открыть {title} рядом с этим чатом"
 }

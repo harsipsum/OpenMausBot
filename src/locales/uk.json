@@ -5057,5 +5057,9 @@
   "lineage.cleanSubagentOf": "Чистий субагент для",
   "lineage.handoffFrom": "Передано від",
   "lineage.onMachine": "{title} на {machine}",
-  "lineage.openParent": "Відкрити {title}"
+  "lineage.openParent": "Відкрити {title}",
+  "sideChat.title": "Бічний чат",
+  "sideChat.tabs": "Гілки, відкриті поруч із цим чатом",
+  "sideChat.closeTab": "Закрити {title}",
+  "subagent.openSide": "Відкрити {title} поруч із цим чатом"
 }
