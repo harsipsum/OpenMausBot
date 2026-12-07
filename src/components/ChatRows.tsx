@@ -52,12 +52,13 @@ export const ActivityChip = memo(function ActivityChip({ message, place = "auto"
   return <ToolActivity tool={tool} live={liveTools.has(message.id)} place={toolPlace(tool.name, place)} source={{ threadId, messageId: message.id }} />;
 });
 
-/** A thread a bot opened from this chat. In a bot's chat the threads one turn opened stand as one subagent row where the
- * first was; a room's hand-off exchange keeps its own chip. */
+/** A thread a bot opened from this chat. The threads one turn opened stand as one subagent row where the first was. A
+ * hand-off to a teammate, where the main chat can open its exchange in place, keeps its own chip. */
 function ChildThreadChip({ message, threadId }: { message: Message; threadId: string }) {
   const transcript = use(PeerMessagesContext), openExchange = use(OpenExchangeContext);
-  if (openExchange || !isChildRow(message)) return <ThreadChip message={message} threadId={threadId} />;
-  const batch = spawnBatch(transcript.length ? transcript : [message], message);
+  const ownChip = (one: Message) => Boolean(openExchange && one.from && one.threadRef && one.from.botId !== one.threadRef.botId);
+  if (ownChip(message) || !isChildRow(message)) return <ThreadChip message={message} threadId={threadId} />;
+  const batch = spawnBatch(transcript.length ? transcript : [message], message).filter((one) => !ownChip(one));
   if (batch.length && batch[0]!.id !== message.id) return null;
   if (batch.length > 1) return <SubagentRow messages={batch} />;
   // One child keeps what its hand-off brought back (result, files, done-when) under its row.

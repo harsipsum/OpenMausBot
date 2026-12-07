@@ -29,14 +29,20 @@ export interface ChildView {
   machine?: string;
 }
 
-/** A thread-opening row of the chat: a self-opened job, a clean subagent, a hand-off. */
-export const isChildRow = (message: Pick<Message, "threadRef" | "tool" | "relay" | "sentDirectly">) =>
-  Boolean(message.threadRef && message.tool && !message.sentDirectly);
+/** A row that opened a thread: a self-opened job, a clean subagent, a hand-off sent. Rows that only name a thread (an
+ * answered question, a steer, a notice) are not children. */
+export const isChildRow = (message: Pick<Message, "threadRef" | "tool" | "sentDirectly" | "spawn">) =>
+  Boolean(message.spawn && message.threadRef && message.tool && !message.sentDirectly);
 
 /** The children one turn opened, in order: the row stands where the first one was. Messages without a turn stand alone. */
 export function spawnBatch(transcript: readonly Message[], message: Message): Message[] {
   if (!message.turnId) return [message];
-  return transcript.filter((one) => one.turnId === message.turnId && isChildRow(one));
+  const seen = new Set<string>();
+  return transcript.filter((one) => {
+    if (one.turnId !== message.turnId || !isChildRow(one)) return false;
+    const key = `${one.threadRef!.botId}:${one.threadRef!.threadId}`;
+    return !seen.has(key) && Boolean(seen.add(key));
+  });
 }
 
 export function childState(message: Pick<Message, "handoff" | "tool">, task: Pick<Task, "busy" | "handoff" | "machine"> | undefined): ChildState {
@@ -161,7 +167,7 @@ function ChildRow({ child, look, now }: { child: ChildView; look: ChildLook; now
             <span dir="auto" className="truncate text-[13px] font-medium leading-[18px] text-ink">{child.title}</span>
             {child.machine && <span data-subagent-machine="" className="shrink-0 text-[12px] leading-4 text-ink-tertiary">{t("subagent.onMachine", { machine: child.machine })}</span>}
           </span>
-          <span role="status" className={cn("block text-[12px] leading-4", STATE_TONE[child.state])}>{status}</span>
+          <span className={cn("block text-[12px] leading-4", STATE_TONE[child.state])}>{status}</span>
         </span>
         <span data-subagent-time="" className="shrink-0 text-[12px] tabular-nums text-ink-tertiary">{time}</span>
       </button>

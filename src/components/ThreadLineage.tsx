@@ -35,8 +35,10 @@ export function threadParent(bots: readonly Pick<Bot, "id" | "name" | "threadId"
   const opener = task.openedBy;
   if (!opener) return null;
   const parentBot = bots.find((one) => one.id === opener.botId);
-  const threadId = opener.threadId ?? parentBot?.threadId;
-  if (!threadId) return null;
+  // A thread saved before openers were recorded names no conversation: say nothing rather than guess one, since the
+  // bot's current conversation may be this very thread. A teammate's hand-off still names the teammate.
+  const threadId = opener.threadId ?? (opener.botId !== botId ? parentBot?.threadId : undefined);
+  if (!threadId || threadId === task.threadId) return null;
   const kind = opener.botId !== botId ? "handoff" : task.contextMode === "clean" ? "clean" : "subagent";
   return { kind, botId: opener.botId, threadId, title: titleOf(parentBot, opener.threadId) ?? opener.name, ...(machine ? { machine } : {}) };
 }

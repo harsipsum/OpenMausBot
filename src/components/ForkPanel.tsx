@@ -10,7 +10,7 @@ import { currentTaskBot, type Bot } from "@/state/store";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { t } from "@/lib/i18n";
 import { ChatView } from "./ChatView";
-import { closeSideTab, rememberSideTab, sideChatUnused, useSideChat } from "@/state/side-chat";
+import { closeSideTab, rememberSideTab, resetSideChat, sideChatUnused, useSideChat } from "@/state/side-chat";
 import { SidePanelTabs, useSideTabViews } from "./SidePanelTabs";
 import { GroupView } from "./GroupView";
 import { ThreadPanelHeading } from "./room-feed/ThreadPanelHeading";
@@ -71,6 +71,8 @@ export function ForkPanel({ full = false }: { full?: boolean }) {
     if (feedRoomId && threadId) rememberRoomThread(viewer, feedRoomId, threadId);
   }, [viewer, feedRoomId, threadId]);
   const { tabs } = useSideChat();
+  // The tabs belong to this panel: however it closes, the next one opens with only its own thread.
+  useEffect(() => resetSideChat, []);
   const tabViews = useSideTabViews(tabs);
   const panelKind = panel?.kind, panelOwner = panel?.ownerId;
   // Every thread the panel shows is one of its tabs, however it was opened (a side chat, a fork, a child row).

@@ -19,7 +19,7 @@ const NOW = 1_800_000_000_000;
 const child = (id: string, turnId: string | undefined, extra: Partial<Message> = {}): Message => ({
   id, role: "bot", kind: "activity", at: NOW - 7 * 60_000 - 44_000, turnId,
   tool: { name: "start_thread", ok: true } as Message["tool"],
-  threadRef: { botId: "mochi", threadId: `t-${id}`, title: `Job ${id}` }, ...extra,
+  threadRef: { botId: "mochi", threadId: `t-${id}`, title: `Job ${id}` }, spawn: true, ...extra,
 });
 
 describe("subagent rows", () => {
