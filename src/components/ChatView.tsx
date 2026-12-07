@@ -133,7 +133,7 @@ import { pendingApprovals } from "./PendingApproval";
 import { TranscriptAnnouncer } from "./TranscriptAnnouncer";
 import { JumpToLatestButton } from "./JumpToLatestButton";
 import { BOT_BUBBLE_FINISH, isBotTextRow, joinedCorners, needsStamp, quietRow, simpleRowLayout, SIMPLE_BOT_BUBBLE, SIMPLE_BUBBLE_MAX, SIMPLE_BUBBLE_TEXT, SIMPLE_STACKED, SIMPLE_USER_BUBBLE, type BubbleJoin } from "./chat-bubble";
-import { ThreadGoals } from "./ThreadGoals";
+import { ThreadGoals } from "./ThreadGoals"; import { DrawnRowsContext } from "./SubagentRow";
 const USER_COLLAPSE_CHARS = 600;
 const USER_COLLAPSE_LINES = 8;
 
@@ -611,7 +611,7 @@ const MessagesList = memo(function MessagesList({
     return <NewMessagesDivider fading={unreadDividerFading} />;
   };
   return (
-    <PeerMessagesContext value={transcript}>
+    <PeerMessagesContext value={transcript}><DrawnRowsContext value={messages}>
       {items.map((item, i) => {
         const previous = items[i - 1];
         const prev = previous && (previous.kind === "message" ? previous.message : previous.messages.at(-1));
@@ -719,7 +719,7 @@ const MessagesList = memo(function MessagesList({
           </div>
         );
       })}
-    </PeerMessagesContext>
+    </DrawnRowsContext></PeerMessagesContext>
   );
 });
 
