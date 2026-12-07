@@ -114,6 +114,7 @@
           "action": {
             "type": "string",
             "enum": [
+              "steer",
               "stop",
               "continue"
             ]
@@ -386,6 +387,13 @@
           },
           "report_back": {
             "type": "boolean"
+          },
+          "context": {
+            "type": "string",
+            "enum": [
+              "self",
+              "clean"
+            ]
           }
         },
         "required": [
