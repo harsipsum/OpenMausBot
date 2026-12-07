@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { readMemoryFile, readMemoryTopic, writeMemoryTopic } from "../../server/workspace.ts";
 import { DEFAULT_SHAPE, generateConversation, shapeFromOptions } from "./conversation.ts";
-import { neverRecalledFacts, replayMemory, valuesIn } from "./replay.ts";
+import { bySource, neverRecalledFacts, replayMemory, valuesIn } from "./replay.ts";
 
 describe("generateConversation", () => {
   it("is the same conversation for the same seed, and a different one for another", () => {
@@ -39,6 +39,14 @@ describe("scoring", () => {
   it("finds a whole value, never one that is the start of another", () => {
     const fact = { statement: (v: string) => `Avery's birthday is on ${v}.` };
     expect(valuesIn("Avery's birthday is on March 19.", fact, ["March 1", "March 19"])).toEqual(["March 19"]);
+  });
+
+  it("scores each passage by where it came from: an archived old value is not an earlier chat's, and a chat can hold the current one", () => {
+    const fact = { statement: (v: string) => `Avery lives in ${v}.` };
+    const archivedOld = "[1] memory/archive.md (2026-06-01): Avery lives in Porto.\n[end of recalled passages — the message follows]";
+    expect(bySource("Avery lives in Ghent.", archivedOld, fact, ["Porto", "Ghent"])).toEqual({ fromNotes: ["Ghent"], fromRecall: ["Porto"], fromChats: [] });
+    const chatCurrent = "[1] an earlier chat (2026-10-02): Person: Avery lives in Ghent.\n[end of recalled passages — the message follows]";
+    expect(bySource("", chatCurrent, fact, ["Porto", "Ghent"])).toEqual({ fromNotes: [], fromRecall: [], fromChats: ["Ghent"] });
   });
 
   it("counts a fact as never recalled when only an older value reached the model", () => {
@@ -126,6 +134,8 @@ describe("replayMemory", () => {
   it("answers 25 of 27 corrected facts with the latest value and none with only an old one", () => {
     expect(report.corrected).toEqual({ asked: 27, current: 25, stale: 0 });
     expect(report.quiz).toMatchObject({ asked: 120, stale: 0, lost: 2, conflicting: 2 });
+    // Earlier chats add the two lost values back, and old values the person once said: production leaves those to the model.
+    expect(report.wholeTurn).toEqual({ current: 119, conflicting: 19, missing: 0 });
   });
 
   it("holds for elliptical corrections, either form of a name and Tell me about X; paraphrases are the misses", () => {
@@ -136,7 +146,7 @@ describe("replayMemory", () => {
       possessive: { asked: 16, current: 16, stale: 0, conflicting: 0 },
       upgrade: { asked: 22, current: 21, stale: 0, conflicting: 2 },
       upgradeUnstruck: { asked: 10, current: 10, stale: 0, conflicting: 2 },
-      about: { asked: 35, current: 35, stale: 0, conflicting: 0 },
+      about: { asked: 35, current: 35, stale: 0, conflicting: 1 },
     });
   });
 

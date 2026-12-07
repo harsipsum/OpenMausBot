@@ -27,8 +27,10 @@ export interface Answer {
   outcome: Outcome;
   /** Both the current and an older value reached the model from memory. */
   conflicting: boolean;
-  /** An older value reached the model from a recalled conversation line, beside or instead of memory. */
+  /** An older value reached the model from an earlier chat's recalled line. */
   conversationStale: boolean;
+  /** Memory and earlier chats together: what the whole turn shows of the fact. */
+  wholeTurn: "current" | "conflicting" | "stale" | "missing";
   tokens: number;
 }
 
@@ -51,7 +53,10 @@ export interface ReplayReport {
     ofArchived: number;
   };
   memory: { lines: number; bytes: number; movedToArchive: number; promptTokens: number };
+  /** Memory only: the notes in the prompt and memory recall. */
   quiz: Record<Outcome, number> & { asked: number; conflicting: number; conversationStale: number };
+  /** The quiz again with earlier chats' recalled lines counted too. */
+  wholeTurn: { current: number; conflicting: number; missing: number };
   early: { asked: number; current: number };
   corrected: { asked: number; current: number; stale: number };
   /** upgradeUnstruck: the old value stayed live in the archive beside the new one. about: each fact a "Tell me about X" covers. */
@@ -92,6 +97,19 @@ export function valuesIn(text: string, fact: Pick<Fact, "statement"> & Partial<P
   const live = withoutStruck(text);
   const holds = (wording: string) => new RegExp(`${wording.replace(/\.$/, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "u").test(live);
   return [...new Set(values)].reverse().filter((value) => holds(fact.statement(value)) || (fact.paraphrase ? holds(fact.paraphrase(value)) : false));
+}
+
+/** Recall passages from earlier chats are labelled so; every other passage is a memory note. */
+const CHAT_PASSAGE = /^\[\d+\] an earlier chat /;
+
+/** The fact's values a turn shows, by where they come from: the notes in the prompt, memory recall, earlier chats. */
+export function bySource(notes: string, recalled: string, fact: Pick<Fact, "statement"> & Partial<Pick<Fact, "paraphrase">>, values: readonly string[]) {
+  const lines = recalled.split("\n");
+  return {
+    fromNotes: valuesIn(notes, fact, values),
+    fromRecall: valuesIn(lines.filter((line) => !CHAT_PASSAGE.test(line)).join("\n"), fact, values),
+    fromChats: valuesIn(lines.filter((line) => CHAT_PASSAGE.test(line)).join("\n"), fact, values),
+  };
 }
 
 /** Facts asked about whose latest value never reached the model, though an earlier value may have. */
@@ -219,13 +237,12 @@ export function replayMemory(
     if (!history.length || history.length === 1 && fact.before) return;
     const question = turn.possessive && fact.otherQuestion ? fact.otherQuestion : fact.question;
     const shown = notes();
-    const fromMemory = recall(question, false);
     const whole = recall(question, true);
     observe?.(index, whole);
-    const fromNotes = valuesIn(shown, fact, history);
-    const fromRecall = valuesIn(fromMemory, fact, history);
     const latest = history.at(-1)!;
+    const { fromNotes, fromRecall, fromChats } = bySource(shown, whole, fact, history);
     const found = [...fromNotes, ...fromRecall];
+    const anywhere = [...found, ...fromChats];
     let outcome: Outcome;
     if (fromNotes.includes(latest)) outcome = "prompt";
     else if (fromRecall.includes(latest)) outcome = "recalled";
@@ -239,7 +256,8 @@ export function replayMemory(
     answers.push({
       turn: index, fact: fact.id, value: latest, order: fact.order, quiz: turn.quiz, corrected: forms.has(fact.id), possessive: Boolean(turn.possessive), outcome,
       conflicting: found.includes(latest) && found.some((value) => value !== latest),
-      conversationStale: valuesIn(whole, fact, history).some((value) => value !== latest),
+      conversationStale: fromChats.some((value) => value !== latest),
+      wholeTurn: anywhere.includes(latest) ? (anywhere.some((value) => value !== latest) ? "conflicting" : "current") : anywhere.length ? "stale" : "missing",
       tokens: cost,
     });
     say(question, now);
@@ -272,6 +290,11 @@ export function replayMemory(
       searchOnly: count(quiz, "searchOnly"), lost: count(quiz, "lost"),
       conflicting: quiz.filter((answer) => answer.conflicting).length,
       conversationStale: quiz.filter((answer) => answer.conversationStale).length,
+    },
+    wholeTurn: {
+      current: quiz.filter((answer) => answer.wholeTurn === "current" || answer.wholeTurn === "conflicting").length,
+      conflicting: quiz.filter((answer) => answer.wholeTurn === "conflicting").length,
+      missing: quiz.filter((answer) => answer.wholeTurn === "missing").length,
     },
     early: { asked: early.length, current: early.filter(reached).length },
     corrected: { asked: corrected.length, current: corrected.filter(reached).length, stale: count(corrected, "stale") },
