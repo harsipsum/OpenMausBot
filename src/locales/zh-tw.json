@@ -13069,8 +13069,6 @@
   "chat.goals.empty": "這個對話中沒有目標。",
   "chat.activity.stepsOne": "1 個步驟",
   "chat.activity.stepsMany": "{count} 個步驟",
-  "composer.command.btwDesc": "提出一個順帶的問題，且不加入這個聊天",
-  "composer.command.btwSend": "順帶一問",
   "sideQuestion.title": "順帶一問",
   "sideQuestion.note": "不會加入這個聊天",
   "sideQuestion.empty": "問點什麼，但不加入這個聊天。",

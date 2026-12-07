@@ -3099,8 +3099,6 @@
   "composer.command.setupDesc": "Pedir a este bot que entreviste você e se configure sozinho",
   "composer.command.burstDesc": "Executar muitas partes de um trabalho ao mesmo tempo e juntar os resultados",
   "composer.command.forkDesc": "Criar uma bifurcação a partir da mensagem de texto mais recente",
-  "composer.command.btwDesc": "Fazer uma pergunta à parte sem adicioná-la a este chat",
-  "composer.command.btwSend": "Perguntar à parte",
   "sideQuestion.title": "Pergunta à parte",
   "sideQuestion.note": "Não aparece neste chat",
   "sideQuestion.empty": "Faça uma pergunta sem adicioná-la a este chat.",

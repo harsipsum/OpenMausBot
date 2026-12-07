@@ -48,11 +48,11 @@ export function goalTextFromComposer(text: string): string | null {
   return match ? (match[1] ?? "").trimStart() : null;
 }
 
-export const SIDE_QUESTION_ALIASES = ["byb"] as const;
+export const SIDE_QUESTION_ALIASES = ["side", "byb"] as const;
 
-/** The question after `/btw` (or `/byb`), "" for the bare command; null when the text is not one. */
+/** The first message after `/side`, `/btw` (or `/byb`), "" for the bare command; null when the text is not one. */
 export function sideQuestionFromComposer(text: string): string | null {
-  const match = /^\/(?:btw|byb)(?:\s+([\s\S]*))?$/i.exec(text);
+  const match = /^\/(?:side|btw|byb)(?:\s+([\s\S]*))?$/i.exec(text);
   return match ? (match[1] ?? "").trim() : null;
 }
 

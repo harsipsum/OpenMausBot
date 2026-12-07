@@ -13190,8 +13190,6 @@
   "chat.handoffRefusedHint": "{name} è condiviso con persone diverse, quindi non è stato inviato nulla.",
   "chat.handoffRefusedHintDepartment": "{name} è in un altro reparto e la regola dei reparti del team non consente questo passaggio, quindi non è stato inviato nulla.",
   "chat.handoffRefusedHintRules": "Le regole del team impediscono a questo bot di passare il lavoro a {name}, quindi non è stato inviato nulla.",
-  "composer.command.btwDesc": "Fai una domanda a parte senza aggiungerla a questa chat",
-  "composer.command.btwSend": "Chiedi a parte",
   "sideQuestion.title": "Domanda a parte",
   "sideQuestion.note": "Non aggiunta a questa chat",
   "sideQuestion.empty": "Chiedi qualcosa senza aggiungerlo a questa chat.",

@@ -3175,8 +3175,6 @@
   "composer.command.setupDesc": "Minta bot ini mewawancarai Anda dan menyiapkan dirinya",
   "composer.command.burstDesc": "Kerjakan banyak bagian tugas sekaligus, lalu gabungkan hasilnya",
   "composer.command.forkDesc": "Buat cabang dari pesan teks terbaru",
-  "composer.command.btwDesc": "Ajukan pertanyaan sampingan tanpa menambahkannya ke percakapan ini",
-  "composer.command.btwSend": "Tanya secara terpisah",
   "sideQuestion.title": "Pertanyaan sampingan",
   "sideQuestion.note": "Tidak ditambahkan ke percakapan ini",
   "sideQuestion.empty": "Tanyakan sesuatu tanpa menambahkannya ke percakapan ini.",

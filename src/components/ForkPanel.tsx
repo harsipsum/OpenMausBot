@@ -10,6 +10,8 @@ import { currentTaskBot, type Bot } from "@/state/store";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { t } from "@/lib/i18n";
 import { ChatView } from "./ChatView";
+import { closeSideTab, rememberSideTab, sideChatUnused, useSideChat } from "@/state/side-chat";
+import { SidePanelTabs, useSideTabViews } from "./SidePanelTabs";
 import { GroupView } from "./GroupView";
 import { ThreadPanelHeading } from "./room-feed/ThreadPanelHeading";
 import { useRoomFeedHere } from "./room-feed/use-room-feed";
@@ -68,6 +70,13 @@ export function ForkPanel({ full = false }: { full?: boolean }) {
   useEffect(() => {
     if (feedRoomId && threadId) rememberRoomThread(viewer, feedRoomId, threadId);
   }, [viewer, feedRoomId, threadId]);
+  const { tabs } = useSideChat();
+  const tabViews = useSideTabViews(tabs);
+  const panelKind = panel?.kind, panelOwner = panel?.ownerId;
+  // Every thread the panel shows is one of its tabs, however it was opened (a side chat, a fork, a child row).
+  useEffect(() => {
+    if (panelKind && panelOwner && threadId) rememberSideTab({ kind: panelKind, ownerId: panelOwner, threadId });
+  }, [panelKind, panelOwner, threadId]);
   const turnStartedAt = useThreadTurnStart(group, group?.tasks?.find((candidate) => candidate.threadId === panel?.threadId));
   const work = useRoomWorkStatuses(group?.dm ? null : group?.id, workBots).get(panel?.threadId ?? "") ?? null;
   if (!panel) return null;
@@ -82,8 +91,11 @@ export function ForkPanel({ full = false }: { full?: boolean }) {
   const label = fork ? t("chat.forkPanel") : t("room.thread.panel");
   const close = () => {
     if (feedRoomId) rememberRoomThread(viewer, feedRoomId, null);
-    dispatch({ type: "closeForkPanel" });
+    // Closing shows the next tab, or closes the panel with the last one; a side chat nobody wrote in goes with it.
+    closeSideTab({ kind: panel.kind, ownerId: panel.ownerId, threadId: panel.threadId },
+      { shown: panel.threadId, unused: !panel.loading && sideChatUnused(botTask, panel.messages), dispatch });
   };
+  const sideTitle = botTask?.sideOf && (!botTask.title || botTask.title === "New thread") ? t("sideChat.title") : undefined;
   const roomThread = beside && !fork && Boolean(group);
   const inPlace = full && roomThread;
 
@@ -110,13 +122,16 @@ export function ForkPanel({ full = false }: { full?: boolean }) {
         onPointerCancel={resize.onResizeEnd}
         className="absolute inset-y-0 start-0 z-30 w-1.5 cursor-col-resize hover:bg-accent/40 focus-visible:bg-accent/60"
       />}
+      {tabViews.length > 1 && !inPlace && <SidePanelTabs tabs={tabViews} shown={panel.threadId}
+        onShow={(tab) => dispatch({ type: "openForkPanel", kind: tab.kind, ownerId: tab.ownerId, threadId: tab.threadId })}
+        onClose={(tab) => closeSideTab(tab, { shown: panel.threadId, unused: tab.threadId === panel.threadId ? !panel.loading && sideChatUnused(botTask, panel.messages) : false, dispatch })} />}
       {beside ? (
         <header className="flex shrink-0 items-center gap-2 py-2.5 ps-4 pe-3">
           {inPlace && group && <button type="button" aria-label={t("room.thread.backToFeed", { name: groupDisplayName(group) })} title={t("room.thread.backToFeed", { name: groupDisplayName(group) })}
             data-thread-back="" className="ui-icon-button shrink-0" onClick={close}><ArrowLeft size={16} aria-hidden="true" /></button>}
           {!fork && group && groupTask ? <ThreadPanelHeading group={group} task={groupTask} messages={panel.messages} working={Boolean(openedGroup?.working || openedGroup?.busyBotId)} work={work} onClose={close}
             roomShown={!inPlace && roomShown} /> : <div className="min-w-0 flex-1">
-            <h2 dir="auto" title={task?.title} className="truncate text-[15px] font-semibold leading-5 text-ink">{fork ? task?.title ?? label : label}</h2>
+            <h2 dir="auto" title={task?.title} className="truncate text-[15px] font-semibold leading-5 text-ink">{fork ? sideTitle ?? task?.title ?? label : label}</h2>
             <p dir="auto" className="truncate text-[12px] leading-4 text-ink-secondary">{group ? groupDisplayName(group) : bot?.name}</p>
           </div>}
           {!inPlace && <button type="button" aria-label={fork ? t("chat.closeForkPanel") : t("room.thread.close")} title={fork ? t("chat.closeForkPanel") : t("room.thread.close")}
@@ -124,7 +139,7 @@ export function ForkPanel({ full = false }: { full?: boolean }) {
         </header>
       ) : (
         <div className="flex items-center justify-between border-b border-hairline px-4 py-2 text-sm font-medium text-ink">
-          <span className="truncate">{task?.title ?? t("chat.forkPanel")}</span>
+          <span className="truncate">{sideTitle ?? task?.title ?? t("chat.forkPanel")}</span>
           <button type="button" aria-label={t("chat.closeForkPanel")} className="rounded p-1 text-ink-secondary hover:bg-raised hover:text-ink"
             onClick={close}><X size={16} /></button>
         </div>
