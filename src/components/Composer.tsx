@@ -243,7 +243,7 @@ export function Composer({
   const composerLayout = useComposerLayout(), { recording, ready: micReady, speechError, dismissSpeechError, toggle: toggleMic, stop: stopDictation } = useComposerDictation({ draftId, text, onText: editText });
   const fork = useComposerFork({ ownerId: forkOwnerId, kind: group ? "group" : "bot", threadId,
     branchLeafId: group ? undefined : bot?.activeLeafId ?? undefined, draftId, text, editText, stopDictation });
-  const side = useComposerSideQuestion({ target: !group && bot && forkOwnerId && threadId ? { botId: bot.id, threadId } : undefined, text, editText, stopDictation, focusComposer: () => inputRef.current?.focus() });
+  const side = useComposerSideQuestion({ target: !group && bot ? { botId: bot.id, ...(threadId && !isNewChatThread(threadId) ? { threadId, ...(bot.activeLeafId ? { branchLeafId: bot.activeLeafId } : {}) } : {}) } : undefined, phone: singleRow, draftId, text, editText, stopDictation, focusComposer: () => inputRef.current?.focus() });
   const micShown = !locked && !busy && micReady;
   const [caret, setCaret] = useState(0);
   const shellRef = useRef<HTMLDivElement>(null); const composerFocus = useComposerFocusHandlers(threadId);
@@ -733,7 +733,7 @@ export function Composer({
       {speechError && <div className="pointer-events-auto mb-2 flex w-full items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-[12px] text-warning">
         <span role="status" className="min-w-0 flex-1 break-words">{speechError}</span><DismissWarning onDismiss={() => { dismissSpeechError(); inputRef.current?.focus(); }} /></div>}
       <div className="pointer-events-auto relative w-full">
-        {side.target && <SideQuestionDrawer target={side.target} onClosed={side.focusComposer} />}{fork.error && <ComposerForkError message={fork.error} onRetry={() => { inputRef.current?.focus(); send(); }} />}
+        <SideQuestionDrawer draftId={draftId} onClosed={side.focusComposer} />{fork.error && <ComposerForkError message={fork.error} onRetry={() => { inputRef.current?.focus(); send(); }} />}
         <ComposerFailedSends draftId={draftId} failedSends={failedSends} onRetry={retryFailedSend} onDismiss={(failed) => requeueFileComments(failed.threadId, failed.commentIds ?? [])} />
         <SlashCommandMenu listRef={commandListRef} motion={commandMotion} commands={commandCandidates} highlight={highlight}
           onPick={pickCommand} onHighlight={setHighlight} />
@@ -846,7 +846,7 @@ export function Composer({
           onKeyDown={(e) => {
             // An input method's confirming Enter and arrows pick its own candidates, not a mention or command.
             if (imeComposing(e.nativeEvent) || suggestion.onKeyDown(e)) return;
-            const submitsFork = ((fork.command && commandCandidates[highlight]?.id === "fork") || (side.command && commandCandidates[highlight]?.id === "btw")) && sendsMessage(e.nativeEvent, sendKey);
+            const submitsFork = ((fork.command && commandCandidates[highlight]?.id === "fork") || side.command) && sendsMessage(e.nativeEvent, sendKey);
             const submitsThreadCommand = Boolean(threadCommand) && commandCandidates[highlight]?.id === threadCommand && sendsMessage(e.nativeEvent, sendKey);
             if (commandPickerOpen && !submitsFork && !submitsThreadCommand) {
               if (e.key === "ArrowDown" || e.key === "ArrowUp") {
