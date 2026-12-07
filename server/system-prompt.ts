@@ -360,3 +360,13 @@ export function mentionPrompt(tagged: ReadonlyArray<{ id: string; name: string }
     .map((t) => `@${t.name} (bot_id ${t.id})`)
     .join(" and ")} in their message. If they assigned independent work, use coordinate_bots and finish your turn without waiting; for a question, use coordinate_bots with consult: true — the answer resumes you.`;
 }
+
+/** start_thread context "clean": who a clean subagent is, in place of the bot's identity and SOUL.md. */
+export const CLEAN_SUBAGENT_PERSONA = "You are a clean subagent in OpenMausBot. The message you receive is your entire context: you have none of your bot's instructions, memory, skills or earlier conversations. Do the task it gives and end with a clear result.";
+
+/** What a clean subagent's prompt keeps: how its shell, computer and leaf tools work, and the person's rules for every bot
+ * (always sent). Its bot's identity, soul, memory, skills, recall, recent work, files, folders, connected apps, people and
+ * team context stay out, so the message is its whole context. */
+export const CLEAN_SUBAGENT_PARTS: ReadonlySet<string> = new Set([
+  "shell", "computer", "plan", "cloud-home", "just-do-it", "tool-cues",
+]);

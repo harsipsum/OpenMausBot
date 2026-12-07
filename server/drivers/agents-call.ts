@@ -420,6 +420,8 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
       body.modelSelection = { instanceId: fields.instanceId.trim(), model: fields.model.trim(), ...(typeof fields.effort === "string" ? { effort: fields.effort.trim() } : {}) };
     }
     if (args.report_back === true) body.reportBack = true;
+    if (args.context === "clean") body.context = "clean";
+    else if (args.context !== undefined && args.context !== "self") return { text: "start_thread context is \"self\" (you, in a new thread) or \"clean\" (a subagent that sees only the message).", isError: true };
     const r = await api("/api/internal/threads", { method: "POST", body: JSON.stringify(body) });
     if (r.error && r.state !== "failed") return { text: `Couldn't open that thread: ${String(r.error)}`, isError: true };
     if (r.reportBack === true) {

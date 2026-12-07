@@ -36,6 +36,13 @@ export const CORE_TOOLS: ReadonlySet<string> = new Set([
   "skill_manage", "run_workflow", "workflow_edit", "mcp_server", "app_settings", "list_unread_notifications", "mark_notifications_read", "generate_video", "generate_speech",
 ]);
 
+/** What a clean subagent keeps: doing its one task and handing back a result. No memory, past conversations, roster,
+ * rooms, threads, hand-offs, routines, triggers or waits; the server refuses their routes too (server/host/clean-subagent.ts). */
+export const LEAF_TOOLS: ReadonlySet<string> = new Set([
+  "tool_result_read", "attach_file", "show_widget", "show_draft", "show_html", "create_options_card", "decide", "extract", "what_changed",
+  "usage_limits", "report_bug", "generate_video", "generate_speech", ...IMAGE_TOOL_NAMES, ...RESEARCH_TOOL_NAMES,
+]);
+
 /** The agents tools the groups in `off` leave out. */
 export function toolsOffNames(off: readonly ToolGroup[]): ReadonlySet<string> {
   return new Set(off.flatMap((group) => [...TOOL_GROUP_MEMBERS[group].tools]));

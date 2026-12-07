@@ -237,6 +237,9 @@ export interface SendTurnInput {
   /** The bot's own Claude Code settings: `.claude/settings.json` in its working folder, else in its own folder. A Claude
    * turn in any other folder takes their hooks, plugins, permission rules and env. */
   botSettingsFile?: string;
+  /** A clean subagent's turn (start_thread context "clean"): the engine loads none of the bot's or this computer's
+   * instructions, settings or skills, only the system prompt and message it is handed. */
+  cleanContext?: true;
   /** Per-call ceiling (ms) for this turn's MCP tools; absent is the driver's default (10 min). */
   mcpCallTimeoutMs?: number;
   /** Times an API-model turn that answers after a failed tool call is sent back to re-run it (`loopGuard.correctiveRounds`); never after a denial. */

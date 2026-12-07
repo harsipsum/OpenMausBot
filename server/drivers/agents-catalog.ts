@@ -28,7 +28,7 @@ import { PERSON_TOOL_DEFINITIONS } from "./agents-person-tools.ts";
 import { RESEARCH_TOOL_DEFINITIONS, RESEARCH_TOOL_NAMES, X_TOOL_NAMES } from "./agents-research-tools.ts";
 import { SHARE_TOOL_DEFINITIONS } from "./agents-share-tool.ts";
 import type { CatalogProfile } from "./agents-catalog-profile.ts";
-import { advertisedSchema } from "./agents-schema.ts"; import { withoutToolsOff } from "./agents-tool-groups.ts";
+import { advertisedSchema } from "./agents-schema.ts"; import { LEAF_TOOLS, withoutToolsOff } from "./agents-tool-groups.ts";
 export { catalogProfileFromEnv, type CatalogProfile } from "./agents-catalog-profile.ts";
 
 export const WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] as const;
@@ -283,6 +283,7 @@ const TOOL_DEFINITIONS = [
           description: "Optional: ids (and effort) exactly as list_models gives them. Default: this conversation's model.",
         },
         report_back: { type: "boolean", description: "True: its result resumes you here; end your turn. Not in a room." },
+        context: { type: "string", enum: ["self", "clean"], description: "clean: a fresh subagent that sees only the message, not your memory or history; it reports back here. Default self: you." },
       },
       required: ["title", "message"],
     },
@@ -864,7 +865,7 @@ const NO_LOCAL_VM_SURFACE = {
 };
 
 export function availableTools(profile: CatalogProfile) {
-  const tools = withoutToolsOff(catalogTools(profile), profile.toolsOff ?? []);
+  const tools = withoutToolsOff(catalogTools(profile), profile.toolsOff ?? []).filter((tool) => !profile.leaf || LEAF_TOOLS.has(tool.name));
   const placed = profile.cloudHome
     ? tools.filter(tool => !LOCAL_VM_TOOL_NAMES.has(tool.name)).map(tool => tool.name === "select_computer"
       ? { ...tool, inputSchema: { ...tool.inputSchema, properties: { surface: CLOUD_HOME_SURFACE } } }

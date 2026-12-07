@@ -538,6 +538,14 @@
           "report_back": {
             "type": "boolean",
             "description": "True: its result resumes you here; end your turn. Not in a room."
+          },
+          "context": {
+            "type": "string",
+            "enum": [
+              "self",
+              "clean"
+            ],
+            "description": "clean: a fresh subagent that sees only the message, not your memory or history; it reports back here. Default self: you."
           }
         },
         "required": [

@@ -17,6 +17,8 @@ export interface AgentsConversation {
   teamComputer: boolean;
   /** Only bots or automation drive it (`botDrivenConversation`): no turn in it is a person's own message to pick a computer for. */
   botDriven?: boolean;
+  /** A clean subagent's thread: only the tools for doing one task and reporting back (LEAF_TOOLS). */
+  leaf?: boolean;
   /** `x`: a research credential is held (a treg key or a plan's); `research`: research works for it too; `appHosting`:
    * the plan's included app hosting reaches this server; `teammateSkills`: the server's setting, "off" leaving the
    * Chief's teammates action out. */
@@ -61,6 +63,7 @@ export function agentsServerEnv(conversation: AgentsConversation, turn: AgentsTu
     OMB_COMPUTER_SELECTION: flag(!conversation.room && bot.computer !== "off" && !conversation.teamComputer && !conversation.botDriven),
     OMB_LOCAL_VM: flag(host.localVm),
     [TOOLS_OFF_ENV]: (bot.toolsOff ?? []).join(","),
+    ...(conversation.leaf ? { OMB_LEAF: "1" } : {}),
   };
 }
 
